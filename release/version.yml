@@ -1,0 +1,7 @@
+# 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
+version: '1.0.0'
+needs: '26.3'
+sha256: 519500dcc6efffe14a7698239b16c7764adbdb42106701f2ebec892d9fa7c8c8
+notes:
+  zh: ["第一版：把投影檔丟進資料夾，就會自己長在世界裡", "內建天空群島"]
+  en: ["First version: drop schematics into a folder and they grow in your world", "Comes with Sky Islands"]
