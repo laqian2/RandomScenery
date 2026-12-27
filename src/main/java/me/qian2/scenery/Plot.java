@@ -16,8 +16,17 @@ final class Plot {
         int[] at = new int[256], feet = new int[0];
         BlockData[] what = new BlockData[256];
         int n;
+        /** 只有切的時候用：哪一格已經有東西了。 */
+        private Map<Integer, Integer> taken = new HashMap<>();
 
+        /** 同一格放兩次就用後面的，但是葉子和草不蓋掉實心的。 */
         void add(int p, BlockData b, boolean foot) {
+            Integer had = taken.get(p);
+            if (had != null) {
+                if (!Rules.soft(b.getMaterial()) || Rules.soft(what[had].getMaterial())) what[had] = b;
+                return;
+            }
+            taken.put(p, n);
             if (n == at.length) {
                 at = Arrays.copyOf(at, n * 2);
                 what = Arrays.copyOf(what, n * 2);
@@ -27,6 +36,24 @@ final class Plot {
             if (foot) {
                 feet = Arrays.copyOf(feet, feet.length + 1);
                 feet[feet.length - 1] = n - 1;
+            }
+        }
+
+        /** 最後鋪一層：上面空著的土，照百分比放草、花或雪。 */
+        private void cover(List<Map.Entry<BlockData, Double>> with, Random r) {
+            for (int i = 0, all = n; i < all; i++) {
+                if (!Rules.soil(what[i].getMaterial()) || taken.containsKey(at[i] + 256)) continue;
+                double roll = r.nextDouble() * 100;
+                for (Map.Entry<BlockData, Double> c : with) {
+                    if ((roll -= c.getValue()) >= 0) continue;
+                    if (c.getKey().getMaterial() == org.bukkit.Material.SNOW && what[i] instanceof org.bukkit.block.data.Snowable s) {
+                        s = (org.bukkit.block.data.Snowable) s.clone();
+                        s.setSnowy(true);
+                        what[i] = s;
+                    }
+                    add(at[i] + 256, c.getKey(), false);
+                    break;
+                }
             }
         }
     }
@@ -77,6 +104,10 @@ final class Plot {
                 m.computeIfAbsent(key(x >> 4, z >> 4), k -> new Slice()).add(x & 15 | (z & 15) << 4 | y + 1024 << 8, d == null ? b[s.what[i]] : d, group.foundation && Shape.y(t) == 0);
             }
         }
+        m.forEach((k, s) -> {
+            if (!group.cover.isEmpty()) s.cover(group.cover, new Random(seed ^ k));
+            s.taken = null;
+        });
         cut = new SoftReference<>(m);
         return m;
     }
@@ -96,11 +127,12 @@ final class Plot {
             String[] a = line.split("\\|");
             Theme t = themes.get(a[0]);
             Theme.Group g = t == null ? null : t.group(a[1]);
-            if (g == null || a.length < 5) return null;
+            if (t == null || a.length < 5) return null;
+            if (g == null) g = t.gone(a[1]);
             List<Composer.Part> l = new java.util.ArrayList<>();
             for (int i = 4; i < a.length; i++) {
                 String[] p = a[i].split("\\*");
-                Shape s = t.shape(g, p[0]);
+                Shape s = t.shape(p[0]);
                 if (s != null) l.add(new Composer.Part(s, Integer.parseInt(p[1]) & 3, Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4])));
             }
             return l.isEmpty() ? null : new Plot(g, l, Long.parseLong(a[3]), a[2]);

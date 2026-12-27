@@ -35,6 +35,7 @@ It also shows up in the test chest, `/scenery menu`. To share a theme, give peop
 | Something in the chests | `loot: minecraft:chests/simple_dungeon` |
 | Ores in the stone | `ores: normal` |
 | Other colours | `swap: {oak_log: cherry_log}` |
+| Grass, flowers or snow on it | `cover: {short_grass: 25}` |
 | Some common, some rare | `weights: {small: 5, big: 1}` |
 | Several at once, different every time | [Random mixes](#random-mixes) |
 | Different things in deserts and snow | [Different things in different places](#different-things-in-different-places) |
@@ -98,9 +99,10 @@ All of them are optional. Unless it says top level only, a setting can go inside
 | `files` | Which files. No extension needed, folders and `*` work | the subfolder named like the group, otherwise all |
 | `weights` | How often each file is picked | `1` each |
 | `mix` | Random mixes, see below | a single piece |
-| `groups` | Different things in different places, see below | no groups |
+| `groups` | Different things in different places, the same as the `places` folder, see below | no groups |
 | `weight` | Inside a group: how often it is picked when several fit the same place | `1` |
 | `turn` | Turn at random | `true` |
+| `cover` | Lay these over soil and grass, in percent, such as `{short_grass: 25, poppy: 2}` | nothing |
 | `swap` | Swap blocks, such as `{oak_log: cherry_log}`. Directions are kept when both have them | none |
 | `ores` | `keep` as in the file, `normal` as common as in vanilla, `none` all stone | `keep` |
 | `loot` | Loot table for chests and barrels, such as `minecraft:chests/simple_dungeon` | empty |
@@ -117,28 +119,45 @@ Each line of `mix` is one kind of piece. The first piece of the first line goes 
 | `count` | How many, such as `0-2` | `1` |
 | `gap` | Blocks between it and what is already there | `4-10` |
 | `rise` | In the air: how much higher or lower than the first piece | `0` |
+| `where` | `top` puts it on the pieces before it instead of beside them, on soil and grass only | beside them |
+| `every` | On top: one per this many blocks of ground, smaller means more. Used instead of `count` | use `count` |
+| `sink` | On top: blocks to bury | `0` |
+| `slope` | On top: how uneven the ground underneath may be | `1` |
+| `swap` | Swap blocks in this line only | as in the group |
 | `weights` | How often each file is drawn | `1` each |
 
 On the ground, every piece stands at its own height and is left out where it is too steep. A group reaches at most 110 blocks from its middle.
 
-The built-in `themes/sky_islands/theme.yml` works this way, with big islands, small islands and rubble as its pieces.
+An island with trees on it, and grass and flowers laid over the top with `cover`:
+
+```yaml
+place: air
+height: 55-80
+ores: normal
+mix:
+  - {files: [island]}
+  - {files: ["small_*"], count: 1-3, gap: 4-9, rise: -12~12}
+  - {files: ["pond_*"], where: top, count: 0-1, sink: 3, slope: 0}
+  - {files: ["tree_*"], where: top, every: 60, gap: 3}
+cover: {short_grass: 20, poppy: 2}
+```
+
+The files in `themes/sky_islands/places` work this way. Copy one and change it.
 
 ## Different things in different places
 
+Make a folder called `places` inside the theme. The name at the start of a line is the id. A file can hold one or many, may be called anything, and can sit in subfolders. For example `places/cold.yml`:
+
 ```yaml
-distance: 60
-place: ground
-groups:
-  warm:
-    name: 溫暖的 | Warm
-    biomes: [savanna, desert]
-  cold:
-    name: 寒冷的 | Cold
-    biomes: ["snowy_*"]
-    sink: 2
+cold:
+  name: 寒冷的 | Cold
+  biomes: ["snowy_*"]
+  sink: 2
 ```
 
-If the theme folder has subfolders called `warm` and `cold`, each group uses its own and you need no `files`. Anything a group leaves out comes from the top level.
+If the theme has a subfolder with the same name, `cold`, its files are used and you need no `files`. Anything left out comes from `theme.yml`. Built-in files you delete stay gone.
+
+You can also write `groups` in `theme.yml` with the same contents. If both have the same name, `theme.yml` wins.
 
 `swap` makes two looks from the same files:
 

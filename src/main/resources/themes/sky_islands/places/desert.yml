@@ -1,0 +1,20 @@
+desert:
+  name: 沙漠 | Desert
+  biomes: [desert]
+
+  mix:
+    #zh 中間那座，再來是旁邊大大小小的島
+    #en The one in the middle, then the islands around it
+    - {files: ["body/sand_big_*", "body/sand_mid_*"], weights: {"body/sand_big_*": 10, "body/sand_mid_*": 8}}
+    - {files: ["body/sand_mid_*"], count: 0-1, gap: 5-10, rise: -12~12}
+    - {files: ["body/sand_small_*"], count: 1-3, gap: 4-9, rise: -13~13}
+    - {files: ["body/sand_tiny_*"], count: 1-4, gap: 3-8, rise: -12~12}
+
+    #zh 種在島上的。every 是平均幾格地長一個，越小越多。count 是固定幾個
+    #en What stands on the islands. every: one per this many blocks of ground, smaller means more. count: a fixed number
+    - {files: ["tree/cactus_*"], where: top, every: 130, gap: 4}
+    - {files: ["rock/sand_*"], where: top, count: 0-3, gap: 2, sink: 1}
+
+  #zh 鋪在地上的，數字是百分之幾
+  #en What covers the ground, in percent
+  cover: {dead_bush: 3}

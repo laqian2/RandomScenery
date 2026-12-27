@@ -35,6 +35,7 @@
 | 箱子裡有東西 | `loot: minecraft:chests/simple_dungeon` |
 | 石頭裡有礦 | `ores: normal` |
 | 換顏色 | `swap: {oak_log: cherry_log}` |
+| 鋪草、花或雪 | `cover: {short_grass: 25}` |
 | 有的常見、有的稀有 | `weights: {small: 5, big: 1}` |
 | 一次長好幾個，每次不一樣 | [隨機拼](#隨機拼) |
 | 沙漠和雪地長不同的 | [不同地方長不同的](#不同地方長不同的) |
@@ -98,9 +99,10 @@ mix:
 | `files` | 用哪些檔案，不用寫副檔名，可以寫資料夾和 `*` | 跟組同名的子資料夾，沒有的話就是全部 |
 | `weights` | 哪個檔案比較常出現 | 每個都是 `1` |
 | `mix` | 隨機拼，看下面 | 只放一塊 |
-| `groups` | 不同地方長不同的，看下面 | 不分組 |
+| `groups` | 不同地方長不同的，跟 `places` 資料夾一樣，看下面 | 不分組 |
 | `weight` | 寫在組裡：同一個地方有好幾組可以長時，哪組比較常出現 | `1` |
 | `turn` | 隨機轉方向 | `true` |
+| `cover` | 在表面的土和草地上鋪一層，數字是百分之幾，例如 `{short_grass: 25, poppy: 2}` | 不鋪 |
 | `swap` | 換掉方塊，例如 `{oak_log: cherry_log}`。兩邊的方向一樣就會照留 | 不換 |
 | `ores` | `keep` 照檔案、`normal` 換成原版的比例、`none` 全部變石頭 | `keep` |
 | `loot` | 箱子和木桶的戰利品表，例如 `minecraft:chests/simple_dungeon` | 空的 |
@@ -117,28 +119,45 @@ mix:
 | `count` | 抽幾塊，例如 `0-2` | `1` |
 | `gap` | 跟已經放好的隔幾格 | `4-10` |
 | `rise` | 天上的：比第一塊高或低幾格 | `0` |
+| `where` | 寫 `top` 就不放旁邊，改放在前面那些積木的上面，只站在土和草地上 | 放旁邊 |
+| `every` | 放上面的：平均幾格地一個，越小越多。寫了就不看 `count` | 用 `count` |
+| `sink` | 放上面的：往下埋幾格 | `0` |
+| `slope` | 放上面的：底下的地最多差幾格 | `1` |
+| `swap` | 只換這一行的方塊 | 照整組的 |
 | `weights` | 哪個檔案比較常抽到 | 每個都是 `1` |
 
 地上的每一塊各自站在自己的地面上，太斜的那塊不放。整組最遠伸到離中心 110 格。
 
-內建的 `themes/sky_islands/theme.yml` 就是這樣做的：大島、小島、碎石三種積木。
+一座長著樹的島，用 `cover` 再鋪上草和花：
+
+```yaml
+place: air
+height: 55-80
+ores: normal
+mix:
+  - {files: [island]}
+  - {files: ["small_*"], count: 1-3, gap: 4-9, rise: -12~12}
+  - {files: ["pond_*"], where: top, count: 0-1, sink: 3, slope: 0}
+  - {files: ["tree_*"], where: top, every: 60, gap: 3}
+cover: {short_grass: 20, poppy: 2}
+```
+
+內建的 `themes/sky_islands/places` 就是這樣做的，可以直接複製一份來改。
 
 ## 不同地方長不同的
 
+在主題的資料夾裡開一個 `places` 資料夾。最外層的名字就是代號，一個檔案寫一種或很多種都可以，檔名隨便取，也可以再開子資料夾。例如 `places/cold.yml`：
+
 ```yaml
-distance: 60
-place: ground
-groups:
-  warm:
-    name: 溫暖的 | Warm
-    biomes: [savanna, desert]
-  cold:
-    name: 寒冷的 | Cold
-    biomes: ["snowy_*"]
-    sink: 2
+cold:
+  name: 寒冷的 | Cold
+  biomes: ["snowy_*"]
+  sink: 2
 ```
 
-資料夾裡有 `warm` 和 `cold` 兩個子資料夾的話，就會各用各的，不用寫 `files`。組裡沒寫的項目，照最外面的。
+主題裡有同名的子資料夾 `cold`，就會自己用那裡的檔案，不用寫 `files`。沒寫的項目照 `theme.yml` 的。刪掉的內建檔案不會再長回來。
+
+也可以不開資料夾，直接在 `theme.yml` 寫 `groups`，內容一樣。兩邊同名時用 `theme.yml` 的。
 
 同一批檔案也能用 `swap` 做出兩種顏色：
 

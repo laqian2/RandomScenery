@@ -26,8 +26,8 @@ import java.util.stream.Stream;
 final class Theme {
     enum Place { AIR, GROUND, WATER, UNDERGROUND }
 
-    /** 一種積木怎麼放：從 shapes 裡抽 count 塊，跟已經放好的隔 gap 格，高低差 rise。 */
-    record Module(List<Shape> shapes, int[] weights, Rules.Range count, Rules.Range gap, Rules.Range rise) {
+    /** 一種積木怎麼放：從 shapes 裡抽 count 塊，跟已經放好的隔 gap 格，高低差 rise。top 是種在已經放好的上面，往下埋 sink 格，地面最多差 slope 格；有寫 every 就照面積算數量。 */
+    record Module(List<Shape> shapes, int[] weights, Rules.Range count, Rules.Range gap, Rules.Range rise, boolean top, int sink, int slope, int every) {
         Shape pick(Random r) {
             int all = 0;
             for (int w : weights) all += w;
@@ -45,6 +45,8 @@ final class Theme {
         Rules.Range height;
         List<String> biomes, on, worlds;
         int weight, sink, slope;
+        /** 最後鋪在表面的：什麼方塊、佔幾成。 */
+        final List<Map.Entry<BlockData, Double>> cover = new ArrayList<>();
         boolean turn, foundation;
         List<Module> mix = new ArrayList<>();
         /** 小到可以在一個區塊裡長完，像一棵樹。這種直接看真的地面。 */
@@ -74,6 +76,7 @@ final class Theme {
     final String id;
     String name;
     int distance, apart, chance;
+    private String ores;
     final List<Group> groups = new ArrayList<>();
     final Map<String, Shape> shapes = new TreeMap<>();
     /** 換過方塊的積木，名字後面會加 # 和組名。 */
@@ -86,7 +89,7 @@ final class Theme {
     // ==================== 讀設定 ====================
 
     /** 讀一個資料夾。關掉的、空的回傳 null。寫錯的地方用 say 講出來，其他照常。 */
-    static Theme read(File folder, Consumer<String> say) throws IOException {
+    static Theme read(File folder, Map<String, me.qian2.shared.Packs.Entry> places, Consumer<String> say) throws IOException {
         File file = new File(folder, "theme.yml");
         YamlConfiguration y = new YamlConfiguration();
         try {
@@ -100,15 +103,21 @@ final class Theme {
         t.distance = Math.max(8, y.getInt("distance", 256));
         t.apart = Math.max(0, Math.min(t.distance - 1, y.getInt("apart", t.distance / 2)));
         t.chance = y.getInt("chance", 100);
+        t.ores = y.getString("ores", "keep").toLowerCase(Locale.ROOT);
         t.load(folder, y, say);
         if (t.shapes.isEmpty()) return null;
+        // theme.yml 裡的 groups 和 places 資料夾都可以寫，同名的用 theme.yml 的
+        Map<String, ConfigurationSection> kinds = new LinkedHashMap<>();
+        places.forEach((k, e) -> kinds.put(k, e.s()));
         ConfigurationSection groups = y.getConfigurationSection("groups");
-        if (groups == null || groups.getKeys(false).isEmpty()) t.add("", new MemoryConfiguration(), y, say);
-        else for (String k : groups.getKeys(false)) {
+        if (groups != null) for (String k : groups.getKeys(false)) {
             ConfigurationSection g = groups.getConfigurationSection(k);
             if (g == null) say.accept("groups." + k + "：格式不對，跳過｜not valid, skipped");
-            else if (g.getBoolean("enabled", true)) t.add(k, g, y, say);
+            else if (g.getBoolean("enabled", true)) kinds.put(k, g);
+            else kinds.remove(k);
         }
+        if (kinds.isEmpty()) t.add("", "", new MemoryConfiguration(), y, say);
+        else kinds.forEach((k, g) -> t.add(k, places.containsKey(k) && places.get(k).s() == g ? places.get(k).file().replaceFirst("^themes/[^/]+/", "") + " " : "", g, y, say));
         if (t.groups.isEmpty()) return null;
         t.small = true;
         for (Group g : t.groups) {
@@ -139,11 +148,11 @@ final class Theme {
     }
 
     /** 組裡沒寫的就看整個主題寫的。 */
-    private void add(String id, ConfigurationSection g, ConfigurationSection y, Consumer<String> say) {
+    private void add(String id, String file, ConfigurationSection g, ConfigurationSection y, Consumer<String> say) {
         Group o = new Group();
         o.theme = this;
         o.id = id;
-        String where = id.isEmpty() ? "" : "groups." + id + ".";
+        String where = file + (id.isEmpty() ? "" : id + ".");
         java.util.function.Function<String, Object> at = k -> g.contains(k) ? g.get(k) : y.get(k);
         o.name = g.getString("name", id.isEmpty() ? name : id);
         o.icon = String.valueOf(at.apply("icon"));
@@ -174,12 +183,16 @@ final class Theme {
             say.accept(where + "loot：看不懂 " + o.loot + "｜not a loot table");
             o.loot = null;
         }
-        Map<String, BlockData> swap = new HashMap<>();
-        if (at.apply("swap") instanceof ConfigurationSection s) for (String k : s.getKeys(false)) {
-            BlockData b = Shape.make(String.valueOf(s.get(k)));
-            if (b == null) say.accept(where + "swap：沒有這種方塊 " + s.get(k) + "｜no such block");
-            else swap.put(k.replace("minecraft:", ""), b);
-        }
+        Map<String, BlockData> swap = swaps(at.apply("swap"), where, say);
+        if (table(at.apply("cover")) instanceof Map<?, ?> c) c.forEach((k, v) -> {
+            BlockData d = Shape.make(String.valueOf(k));
+            try {
+                if (d == null) say.accept(where + "cover：沒有這種方塊 " + k + "｜no such block");
+                else o.cover.add(Map.entry(d, Double.parseDouble(v.toString())));
+            } catch (NumberFormatException e) {
+                say.accept(where + "cover：" + k + " 後面要寫數字｜needs a number");
+            }
+        });
         Object mix = g.contains("mix") ? g.get("mix") : g.contains("files") ? null : y.get("mix");
         if (mix instanceof List<?> l && !l.isEmpty()) {
             for (Object m : l) if (m instanceof Map<?, ?> one) module(o, one, swap, where + "mix", say);
@@ -201,12 +214,30 @@ final class Theme {
         groups.add(o);
     }
 
-    private void module(Group o, Map<?, ?> m, Map<String, BlockData> swap, String where, Consumer<String> say) {
+    /** 「名字: 值」的對照表，寫在哪一層都讀得到。不是這種寫法就是 null。 */
+    private static Map<?, ?> table(Object o) { return o instanceof ConfigurationSection s ? s.getValues(false) : o instanceof Map<?, ?> m ? m : null; }
+
+    private static Map<String, BlockData> swaps(Object o, String where, Consumer<String> say) {
+        Map<String, BlockData> out = new HashMap<>();
+        if (table(o) instanceof Map<?, ?> m) m.forEach((k, v) -> {
+            BlockData b = Shape.make(String.valueOf(v));
+            if (b == null) say.accept(where + "swap：沒有這種方塊 " + v + "｜no such block");
+            else out.put(String.valueOf(k).replace("minecraft:", ""), b);
+        });
+        return out;
+    }
+
+    private void module(Group o, Map<?, ?> m, Map<String, BlockData> all4, String where, Consumer<String> say) {
+        Map<String, BlockData> swap = all4;
+        if (m.get("swap") != null) {
+            swap = new HashMap<>(all4);
+            swap.putAll(swaps(m.get("swap"), where + ".", say));
+        }
+        String as = "#" + o.id + (m.get("swap") == null ? "" : "." + o.mix.size());
         List<Shape> l = new ArrayList<>();
         List<Integer> w = new ArrayList<>();
         Map<String, Object> weights = new HashMap<>();
-        if (m.get("weights") instanceof Map<?, ?> x) x.forEach((k, v) -> weights.put(String.valueOf(k), v));
-        if (m.get("weights") instanceof ConfigurationSection x) for (String k : x.getKeys(false)) weights.put(k, x.get(k));
+        if (table(m.get("weights")) instanceof Map<?, ?> x) x.forEach((k, v) -> weights.put(String.valueOf(k), v));
         for (String rule : words(m.get("files"))) {
             boolean hit = false;
             for (Map.Entry<String, Shape> e : shapes.entrySet()) {
@@ -215,8 +246,8 @@ final class Theme {
                 hit = true;
                 Shape s = e.getValue();
                 if (!swap.isEmpty()) {
-                    s = s.swap(swap);
-                    all.put(key(o, e.getKey()), s);
+                    s = s.swap(swap, e.getKey() + as);
+                    all.put(s.name, s);
                 }
                 l.add(s);
                 int n = 1;
@@ -227,20 +258,28 @@ final class Theme {
         }
         if (l.isEmpty()) return;
         o.mix.add(new Module(l, w.stream().mapToInt(Integer::intValue).toArray(), range(m.get("count"), new Rules.Range(1, 1), where + ".count", say),
-                range(m.get("gap"), new Rules.Range(4, 10), where + ".gap", say), range(m.get("rise"), new Rules.Range(0, 0), where + ".rise", say)));
+                range(m.get("gap"), new Rules.Range(4, 10), where + ".gap", say), range(m.get("rise"), new Rules.Range(0, 0), where + ".rise", say),
+                "top".equalsIgnoreCase(str(m.get("where"), "")), number(m.get("sink"), 0), number(m.get("slope"), 1), number(m.get("every"), 0)));
     }
 
-    /** 存檔裡認這塊積木用的名字。 */
-    String key(Group g, String file) { return file + "#" + g.id; }
-
-    Shape shape(Group g, String file) {
-        Shape s = all.get(key(g, file));
-        return s == null ? all.get(file) : s;
-    }
+    /** 存檔裡寫的名字。換過方塊的，後面帶著是哪一組換的。 */
+    Shape shape(String name) { return all.get(name); }
 
     Group group(String id) {
         for (Group g : groups) if (g.id.equals(id)) return g;
         return null;
+    }
+
+    /** 設定裡已經沒有這一組了，但是有長到一半的要接著長。 */
+    Group gone(String id) {
+        Group g = new Group();
+        g.theme = this;
+        g.id = id;
+        g.name = id;
+        g.place = Place.AIR;
+        g.height = new Rules.Range(0, 0);
+        g.ores = ores;
+        return g;
     }
 
     private static Rules.Range range(Object o, Rules.Range or, String where, Consumer<String> say) {

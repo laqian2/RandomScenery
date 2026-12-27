@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/** 把積木隨機拼成一組：第一塊放中間，其他的往外找位置，不會疊在一起。 */
+/** 把積木隨機拼成一組：第一塊放中間，其他的往外找位置，不會疊在一起。也可以種在已經放好的上面。 */
 final class Composer {
     /** 一組最遠伸到離中心幾格。 */
     static final int REACH = 110;
@@ -28,8 +28,19 @@ final class Composer {
         int[] dist = null;
         double way = r.nextDouble() * Math.PI * 2;
         int zero = 0;
+        Tops tops = null;
         for (Theme.Module m : g.mix) {
             int count = m.count().pick(r);
+            if (m.top()) {
+                if (tops == null) tops = new Tops(out, ax, az);
+                if (m.every() > 0) count = Math.min(200, (int) ((double) tops.free.length / m.every() + r.nextDouble()));
+                for (int i = 0; i < count && !out.isEmpty(); i++) {
+                    Shape s = m.pick(r);
+                    Part p = tops.plant(s, g.turn ? r.nextInt(4) : 0, m, r);
+                    if (p != null) out.add(p);
+                }
+                continue;
+            }
             for (int i = 0; i < count; i++) {
                 Shape s = m.pick(r);
                 int t = g.turn ? r.nextInt(4) : 0, x, z;
@@ -57,6 +68,7 @@ final class Composer {
                 Part p = new Part(s, t, x, y, z);
                 out.add(p);
                 if (dist != null) mark(dist, p, ax, az);
+                tops = null;
             }
         }
         if (out.isEmpty()) return null;
@@ -88,6 +100,86 @@ final class Composer {
         if (hi - lo > g.slope && !loose) return NONE;
         // 有打地基就貼著高的那邊，沒有就貼著低的那邊，才不會浮空
         return (g.foundation ? mid : lo) + 1 - g.sink + g.height.pick(r);
+    }
+
+    // ==================== 種在上面 ====================
+
+    /** 已經放好的東西，每一格最上面有多高、是不是土、有沒有被佔走。 */
+    private static final class Tops {
+        final int[] top = new int[W * W];
+        final boolean[] soil = new boolean[W * W], busy = new boolean[W * W];
+        final int ax, az;
+        int[] free;
+
+        Tops(List<Part> parts, int ax, int az) {
+            this.ax = ax;
+            this.az = az;
+            java.util.Arrays.fill(top, NONE);
+            for (Part p : parts) {
+                boolean[] soft = new boolean[p.shape.blocks.length], dirt = new boolean[soft.length];
+                for (int i = 0; i < soft.length; i++) {
+                    soft[i] = Rules.soft(p.shape.blocks[i].getMaterial());
+                    dirt[i] = Rules.soil(p.shape.blocks[i].getMaterial());
+                }
+                for (int i = 0; i < p.shape.at.length; i++) {
+                    if (soft[p.shape.what[i]]) continue;
+                    int t = p.shape.turn(p.shape.at[i], p.turn), c = cell(p.x + Shape.x(t), p.z + Shape.z(t)), y = p.y + Shape.y(t);
+                    if (c < 0 || y <= top[c]) continue;
+                    top[c] = y;
+                    soil[c] = dirt[p.shape.what[i]];
+                }
+            }
+            list();
+        }
+
+        private int cell(int x, int z) {
+            int a = x - ax + S, b = z - az + S;
+            return a < 0 || b < 0 || a >= W || b >= W ? -1 : a * W + b;
+        }
+
+        private void list() {
+            int n = 0;
+            int[] l = new int[W * W];
+            for (int i = 0; i < l.length; i++) if (soil[i] && !busy[i]) l[n++] = i;
+            free = java.util.Arrays.copyOf(l, n);
+        }
+
+        /** 找一塊夠平的土放上去。找不到就算了。 */
+        Part plant(Shape s, int turn, Theme.Module m, Random r) {
+            if (free.length == 0) return null;
+            int[] base = s.base(m.sink());
+            int sum = 0, sumZ = 0;
+            for (int b : base) {
+                int t = s.turn(b, turn);
+                sum += Shape.x(t);
+                sumZ += Shape.z(t);
+            }
+            int mx = Math.round((float) sum / base.length), mz = Math.round((float) sumZ / base.length);
+            for (int tries = 0; tries < (m.sink() > 1 ? 400 : 40); tries++) {
+                int f = free[r.nextInt(free.length)], x = f / W - S + ax - mx, z = f % W - S + az - mz, lo = Integer.MAX_VALUE, hi = NONE;
+                for (int b : base) {
+                    int t = s.turn(b, turn), c = cell(x + Shape.x(t), z + Shape.z(t));
+                    if (c < 0 || !soil[c] || busy[c]) {
+                        lo = NONE;
+                        break;
+                    }
+                    lo = Math.min(lo, top[c]);
+                    hi = Math.max(hi, top[c]);
+                }
+                if (lo == NONE || hi - lo > m.slope()) continue;
+                int gap = m.gap().pick(r);
+                for (int b : base) {
+                    int t = s.turn(b, turn), bx = x + Shape.x(t), bz = z + Shape.z(t);
+                    for (int i = -gap; i <= gap; i++) for (int j = -gap; j <= gap; j++) {
+                        int c = i * i + j * j > gap * gap ? -1 : cell(bx + i, bz + j);
+                        if (c >= 0) busy[c] = true;
+                    }
+                }
+                list();
+                return new Part(s, turn, x, lo + 1 - m.sink(), z);
+            }
+            return null;
+        }
     }
 
     // ==================== 找位置 ====================

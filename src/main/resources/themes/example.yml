@@ -1,78 +1,118 @@
-# 這是一個主題的設定。資料夾裡的檔案會長在哪、多密，都寫在這裡
-# 改完存檔，在遊戲裡打 /scenery reload
-# 想馬上看到長怎樣，打 /scenery place 加資料夾的名字，不要就打 /scenery undo
-# 只會長在還沒去過的地方
+#zh 這是一個主題的設定。資料夾裡的檔案會長在哪、多密，都寫在這裡
+#zh 改完存檔，在遊戲裡打 /scenery reload
+#zh 想馬上看到長怎樣，打 /scenery place 加資料夾的名字，不要就打 /scenery undo
+#zh 只會長在還沒去過的地方
+#en These are the settings of one theme: where the files in this folder grow, and how many
+#en After a change, save and type /scenery reload in game
+#en To see one right away, type /scenery place and the folder name. /scenery undo takes it away
+#en Things only grow where nobody has been yet
 
-name: 我的主題
+name: 我的主題 | My theme
 
-# ===== 先看這四項就夠了 =====
+#zh ===== 先看這四項就夠了 =====
+#en ===== These four are all you need =====
 
-# 多密：平均隔幾格長一個。數字越小越多
-# 樹大約 30，房子大約 300，很稀有的大約 800
+#zh 多密：平均隔幾格長一個。數字越小越多
+#zh 樹大約 30，房子大約 300，很稀有的大約 800
+#en How often: one about every this many blocks. Smaller means more
+#en About 30 for trees, 300 for houses, 800 for something rare
 distance: 120
 
-# 長在哪：ground 地上   air 天上   water 水面   underground 地底
+#zh 長在哪：ground 地上   air 天上   water 水面   underground 地底
+#en Where: ground, air, water (on the surface) or underground
 place: ground
 
-# 陷進地裡幾格。樹根露出來、房子地板浮起來，就加 1 或 2
+#zh 陷進地裡幾格。樹根露出來、房子地板浮起來，就加 1 或 2
+#en How many blocks sink into the ground. Add 1 or 2 if roots show or a floor floats
 sink: 0
 
-# 哪些生態域。空的就是到處都長
-# 例：biomes: [plains, forest]      只在平原和森林
-# 例：biomes: ["*forest"]           名字是 forest 結尾的都算
-# 例：biomes: ["!desert"]           除了沙漠都可以
+#zh 哪些生態域。空的就是到處都長
+#zh 例：biomes: [plains, forest]      只在平原和森林
+#zh 例：biomes: ["*forest"]           名字是 forest 結尾的都算
+#zh 例：biomes: ["!desert"]           除了沙漠都可以
+#en Which biomes. Empty means everywhere
+#en biomes: [plains, forest]      only plains and forest
+#en biomes: ["*forest"]           every name ending in forest
+#en biomes: ["!desert"]           anywhere but the desert
 biomes: []
 
 
-# ===== 想要這些再看。拿掉那一行最前面的 # 就會生效 =====
+#zh ===== 想要這些再看。拿掉那一行最前面的 # 就會生效 =====
+#en ===== Only if you want these. Remove the # at the start of a line to use it =====
 
-# 【暫時不要這個主題】
+#zh 【暫時不要這個主題】
+#en [Turn this theme off for now]
 #enabled: false
 
-# 【長在天上】離地面幾格。place 要寫 air
+#zh 【長在天上】離地面幾格。place 要寫 air
+#en [In the sky] Blocks above the ground. place must be air
 #height: 55-80
 
-# 【太常找不到地方長】地面高低差幾格以內可以長，越大越不挑
+#zh 【太常找不到地方長】地面高低差幾格以內可以長，越大越不挑
+#en [It rarely finds a place] How uneven the ground may be. Larger is less picky
 #slope: 3
 
-# 【蓋房子】底下懸空的地方自動往下補滿
+#zh 【蓋房子】底下懸空的地方自動往下補滿
+#en [Houses] Fill the gap underneath down to the ground
 #foundation: true
 
-# 【只長在草地上】不會長到沙子或石頭上
+#zh 【只長在草地上】不會長到沙子或石頭上
+#en [Only on grass] Never on sand or stone
 #stand-on: [grass_block, dirt]
 
-# 【箱子裡要有東西】寫原版的戰利品
+#zh 【箱子裡要有東西】寫原版的戰利品
+#en [Something in the chests] A vanilla loot table
 #loot: minecraft:chests/simple_dungeon
 
-# 【石頭裡要有礦】照原版的比例，每次位置不一樣
+#zh 【石頭裡要有礦】照原版的比例，每次位置不一樣
+#en [Ores in the stone] Vanilla amounts, in new places every time
 #ores: normal
 
-# 【換顏色】左邊的方塊換成右邊的
+#zh 【換顏色】左邊的方塊換成右邊的
+#en [Other colours] The block on the left becomes the one on the right
 #swap: {oak_leaves: cherry_leaves, oak_log: cherry_log}
 
-# 【有的常見、有的稀有】寫檔名和份數，沒寫的算 1 份
-#weights: {小樹: 5, 大樹: 1}
+#zh 【有的常見、有的稀有】寫檔名和份數，沒寫的算 1 份
+#en [Some common, some rare] File name and share, 1 if not listed
+#weights: {small_tree: 5, big_tree: 1}
 
-# 【長在終界】不寫就只有主世界
+#zh 【長在終界】不寫就只有主世界
+#en [In the End] Overworld only if you leave this out
 #worlds: [the_end]
 
 
-# ===== 隨機拼：一次長好幾個，每次都不一樣 =====
-# 第一行是中間那個，後面的圍在旁邊
-#   files 從哪些檔案抽    count 抽幾個    gap 隔幾格
-# 下面這樣寫，就是一間房子，旁邊 1 到 3 頂帳篷，再散落 2 到 6 個雜物
+#zh ===== 隨機拼：一次長好幾個，每次都不一樣 =====
+#zh 第一行是中間那個，後面的圍在旁邊
+#zh   files 從哪些檔案抽    count 抽幾個    gap 隔幾格
+#zh   where: top 不放旁邊，改放在前面那些的上面，例如島上的樹
+#zh 下面這樣寫，就是一座島，旁邊 1 到 3 座小島，島上再種 4 到 8 棵樹
+#en ===== Random mixes: several at once, different every time =====
+#en The first line is the one in the middle, the rest go around it
+#en   files which files to draw from    count how many    gap blocks between them
+#en   where: top puts it on top of the earlier ones instead, such as trees on an island
+#en This makes an island, 1 to 3 small ones beside it, and 4 to 8 trees on top
 #mix:
-#  - {files: [房子]}
-#  - {files: [帳篷], count: 1-3, gap: 3-8}
-#  - {files: ["雜物*"], count: 2-6, gap: 2-10}
+#  - {files: [island]}
+#  - {files: ["small_*"], count: 1-3, gap: 3-8}
+#  - {files: ["tree_*"], where: top, count: 4-8, gap: 3}
+
+#zh 【鋪草、花、雪】在土和草地上鋪一層，數字是百分之幾
+#en [Grass, flowers, snow] Covers soil and grass, in percent
+#cover: {short_grass: 25, poppy: 2}
 
 
-# ===== 不同地方長不同的 =====
-# 在這個資料夾裡再開兩個資料夾 warm 和 cold，檔案分開放，就會各長各的
-#groups:
-#  warm:
-#    biomes: [savanna, desert]
-#  cold:
-#    biomes: ["snowy_*"]
+#zh ===== 不同地方長不同的 =====
+#zh 在這個資料夾裡開一個 places 資料夾，一種地方放一個檔，例如 places/snow.yml：
+#zh   snow:
+#zh     biomes: ["snowy_*"]
+#zh     files: ["snow/*"]
+#zh 上面每一項都可以寫在裡面，只改那一種地方
+#en ===== Different things in different places =====
+#en Make a folder called places in this one, with a file for each kind of place, such as places/snow.yml:
+#en   snow:
+#en     biomes: ["snowy_*"]
+#en     files: ["snow/*"]
+#en Anything above can go in there to change just that place
 
-# 全部的設定和更多例子：https://github.com/laqian2/RandomScenery/blob/main/docs/CUSTOMIZE.md
+#zh 全部的設定和更多例子：https://github.com/laqian2/RandomScenery/blob/main/docs/CUSTOMIZE.md
+#en Every setting and more examples: https://github.com/laqian2/RandomScenery/blob/main/docs/CUSTOMIZE.en.md

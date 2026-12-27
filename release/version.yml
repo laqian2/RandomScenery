@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '1.1.0'
+version: '1.2.0'
 needs: '26.3'
-sha256: 72fe2de5b44ad43410cc467ac861947e622f313719297d60820210da181d38fb
+sha256: ad4775a65802106d219d5f3dc8bbe2a1a48ca8928f5c60a31935c0a2efa66ae6
 notes:
-  zh: ["/scenery go 的訊息改寫，會說清楚是哪個主題的", "設定檔重寫，先看四項就能用"]
-  en: ["Clearer /scenery go messages that name the theme", "Theme settings rewritten: four settings to get going"]
+  zh: ["天空群島整個重做，島、樹、水池、花草當場組起來，每座都不一樣", "每種地方一個設定檔，在 places 資料夾，改過的會自動搬過去"]
+  en: ["Sky Islands remade from separate pieces, so every island is different", "One settings file per place in the places folder, your changes move over"]

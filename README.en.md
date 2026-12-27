@@ -18,12 +18,14 @@ Players install nothing, and everything placed is a vanilla block.
 
 - **Drop files in and they grow**: reads `.litematic` from Litematica, `.nbt` from structure blocks and `.schem` from WorldEdit
 - **One folder per theme**: with its own settings for how often, where and in which biomes. To use somebody else's theme, copy the folder in
-- **Mixed on the spot**: files are building pieces. Which ones, which way they face, how far apart and how high are drawn again every time, and they never overlap
+- **Mixed on the spot**: files are building pieces. Which ones, which way they face, how far apart and how high are drawn again every time, and they never overlap. Trees, ponds and rocks can stand on other pieces, with grass, flowers or snow over the top
 - **Stands properly**: things on the ground check the slope, keep out of other trees, and can fill in a foundation
 - **Ores as common as in vanilla**: optionally swaps the ores in stone for vanilla amounts, drawn again each time, with deeper ores nearer the bottom
 - **New colours**: swap a few blocks and one file becomes another look
 
-The built-in theme is **Sky Islands**: plains islands over plains, snowy ones over snow, and some over the sea. 23 kinds of place have their own look, 55 to 80 blocks above the ground and following its height.
+The built-in theme is **Sky Islands**. Shapes, trees, ponds, rocks, flowers and ores are all separate and only come together when the land is generated, so no two islands are alike. There are gentle grassy slopes, pairs joined by a natural stone bridge, and islands with a rocky peak. 27 kinds of place have their own look, 55 to 80 blocks above the ground and following its height.
+
+![Islands over nine kinds of place, not a screenshot](docs/islands.jpg)
 
 ## Leaves vanilla alone
 
@@ -68,7 +70,8 @@ Permission `scenery.admin`, given to operators by default.
 | --- | --- |
 | `config.yml` | Language, themes to turn off, updates |
 | `themes/` | Each folder is a theme |
-| `themes/example.en.yml` | How to set up a theme. The first four settings are all you need |
+| `themes/sky_islands/places/` | How Sky Islands looks over each kind of place, one file each. Delete one to have none there |
+| `themes/example.yml` | How to set up a theme. The first four settings are all you need |
 | `ores.yml` | How common ores are |
 | `messages.yml` | Texts |
 

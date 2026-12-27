@@ -80,8 +80,23 @@ final class Shape {
         return turned[turn];
     }
 
-    /** 換掉幾種方塊的同一塊積木。左邊是原本的名字，右邊是新的。 */
-    Shape swap(Map<String, BlockData> to) {
+    private final Map<Integer, int[]> bases = new HashMap<>();
+
+    /** 碰到地面的那幾格：沒有往下埋就是最底層，有往下埋就是整塊埋進去的範圍。 */
+    synchronized int[] base(int sink) {
+        return bases.computeIfAbsent(sink, k -> {
+            java.util.Set<Integer> hard = new java.util.LinkedHashSet<>(), all = new java.util.LinkedHashSet<>();
+            for (int i = 0; i < at.length; i++) {
+                if (y(at[i]) >= Math.max(1, sink)) continue;
+                all.add(at[i] & 0x3ffff);
+                if (!Rules.soft(blocks[what[i]].getMaterial())) hard.add(at[i] & 0x3ffff);
+            }
+            return (hard.isEmpty() ? all : hard).stream().mapToInt(Integer::intValue).toArray();
+        });
+    }
+
+    /** 換掉幾種方塊的同一塊積木。左邊是原本的名字，右邊是新的。as 是存檔時認它用的名字。 */
+    Shape swap(Map<String, BlockData> to, String as) {
         if (to.isEmpty()) return this;
         BlockData[] b = blocks.clone();
         for (int i = 0; i < b.length; i++) {
@@ -93,7 +108,7 @@ final class Shape {
             if (!props.isEmpty() && n.getAsString(true).indexOf('[') < 0) kept = make(n.getMaterial().getKey() + props);
             b[i] = kept == null ? n : kept;
         }
-        return new Shape(name, sx, sy, sz, at, what, b, unknown);
+        return new Shape(as, sx, sy, sz, at, what, b, unknown);
     }
 
     /** 人站得上去的那一層：有土就看土的高度，沒有就用最高的地方。礦物的深度從這裡算。 */

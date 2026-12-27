@@ -2,6 +2,17 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 1.2.0
+
+- Sky Islands remade from 238 separate pieces: shapes, trees, ponds, rocks and flowers that only come together when the land is generated, so every island is different
+- Tops are gentle slopes and terraces instead of flat plates, with no lone bumps or pits. Rims are thin and the undersides taper
+- New: pairs joined by a natural stone bridge, islands with a rocky peak, ice spikes, mangroves and poplars. Trees look just as the game grows them
+- Snowy islands are covered in snow all over
+- In a mix, `where: top` puts things on top, `every` decides how many by area, and each line can have its own `swap`
+- `cover` lays grass, flowers or snow over the surface
+- Settings for different places now live in a `places` folder, one file each. What you had in `theme.yml` moves over by itself, changes included
+- Comments in the settings only use the language chosen in `config.yml`
+
 ## 1.1.0
 
 - Clearer `/scenery go` messages. They always name the theme, as in "Sky Islands (Frozen ocean)", so it no longer sounds like a search for an ocean

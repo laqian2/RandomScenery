@@ -1,0 +1,24 @@
+stony_peak:
+  name: 裸岩山峰 | Stony peaks
+  biomes: [stony_peaks]
+
+  #zh 離地面幾格
+  #en Blocks above the ground
+  height: 28-42
+
+  mix:
+    #zh 中間那座，再來是旁邊大大小小的島
+    #en The one in the middle, then the islands around it
+    - {files: ["body/peak_*"]}
+    - {files: ["body/mid_*"], count: 0-1, gap: 5-10, rise: -12~12}
+    - {files: ["body/small_*"], count: 1-3, gap: 4-9, rise: -13~13}
+    - {files: ["body/tiny_*"], count: 1-4, gap: 3-8, rise: -12~12}
+
+    #zh 種在島上的。every 是平均幾格地長一個，越小越多。count 是固定幾個
+    #en What stands on the islands. every: one per this many blocks of ground, smaller means more. count: a fixed number
+    - {files: ["tree/spruce_*"], where: top, every: 400, gap: 3}
+    - {files: ["rock/stone_*"], where: top, count: 2-5, gap: 2, sink: 1}
+
+  #zh 鋪在地上的，數字是百分之幾
+  #en What covers the ground, in percent
+  cover: {short_grass: 12}

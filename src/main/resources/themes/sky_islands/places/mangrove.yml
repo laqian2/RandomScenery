@@ -1,0 +1,24 @@
+mangrove:
+  name: 紅樹林 | Mangrove swamp
+  biomes: [mangrove_swamp]
+
+  #zh 把草地換成別的
+  #en Swap the grass for something else
+  swap: {grass_block: mud, dirt: mud}
+
+  mix:
+    #zh 中間那座，再來是旁邊大大小小的島
+    #en The one in the middle, then the islands around it
+    - {files: ["body/big_*", "body/twin_*", "body/mid_*"], weights: {"body/big_*": 10, "body/twin_*": 5, "body/mid_*": 8}}
+    - {files: ["body/mid_*"], count: 0-1, gap: 5-10, rise: -12~12}
+    - {files: ["body/small_*"], count: 1-3, gap: 4-9, rise: -13~13}
+    - {files: ["body/tiny_*"], count: 1-4, gap: 3-8, rise: -12~12}
+
+    #zh 種在島上的。every 是平均幾格地長一個，越小越多。count 是固定幾個
+    #en What stands on the islands. every: one per this many blocks of ground, smaller means more. count: a fixed number
+    - {files: ["pond/water_*"], where: top, count: 2-3, sink: 3, slope: 0}
+    - {files: ["tree/mangrove_*"], where: top, every: 85, gap: 3}
+
+  #zh 鋪在地上的，數字是百分之幾
+  #en What covers the ground, in percent
+  cover: {short_grass: 6, moss_carpet: 12}

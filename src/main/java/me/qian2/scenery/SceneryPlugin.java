@@ -2,6 +2,7 @@ package me.qian2.scenery;
 
 import me.qian2.shared.AutoUpdate;
 import me.qian2.shared.Chest;
+import me.qian2.shared.Packs;
 import me.qian2.shared.Text;
 import me.qian2.shared.Updates;
 import net.md_5.bungee.api.chat.ClickEvent;
@@ -45,6 +46,10 @@ public final class SceneryPlugin extends JavaPlugin implements Listener {
     private Updates updates;
     private AutoUpdate auto;
     private Hand hand;
+    private Packs packs;
+    private boolean english;
+    /** 內建的 .yml，themes/ 開頭。 */
+    private List<String> shipped = List.of();
     /** 正在找地方的人，連打不會越找越多。 */
     private final java.util.Set<UUID> looking = ConcurrentHashMap.newKeySet();
 
@@ -52,7 +57,8 @@ public final class SceneryPlugin extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
-        updates = new Updates(this);
+        updates = new Updates(this, this::ours, java.util.Set.of(), java.util.Set.of());
+        packs = new Packs(this, updates);
         auto = new AutoUpdate(this, getFile(), this::getConfig, "scenery.admin", (to, k, a) -> Text.say(k, a));
         hand = new Hand(this);
         read();
@@ -94,8 +100,16 @@ public final class SceneryPlugin extends JavaPlugin implements Listener {
 
     // ==================== 設定 ====================
 
+    /** 註解只留使用者看得懂的那一種：#zh 開頭的是中文，#en 開頭的是英文。 */
+    private String ours(String text) {
+        String drop = english ? "zh" : "en", keep = english ? "en" : "zh";
+        return text.replaceAll("(?m)^[ ]*#" + drop + " .*\\R?", "").replaceAll("(?m)^([ ]*)#" + keep + " ", "$1# ");
+    }
+
     private void read() {
-        for (String f : List.of("config.yml", "ores.yml", "messages.yml", "themes/example.yml", "themes/example.en.yml")) updates.sync(f);
+        // 其他檔案的註解要用哪種語言，得先看 config.yml
+        english = String.valueOf(YamlConfiguration.loadConfiguration(new File(getDataFolder(), "config.yml")).getString("language")).toLowerCase(Locale.ROOT).startsWith("en");
+        for (String f : List.of("config.yml", "ores.yml", "messages.yml", "themes/example.yml")) updates.sync(f);
         shipped();
         updates.report();
         reloadConfig();
@@ -111,10 +125,10 @@ public final class SceneryPlugin extends JavaPlugin implements Listener {
                     // 只丟了檔案、還沒有設定的，送一份可以直接改的
                     File own = new File(f, "theme.yml");
                     if (!own.exists()) {
-                        String t = Files.readString(new File(getDataFolder(), Text.english() ? "themes/example.en.yml" : "themes/example.yml").toPath());
+                        String t = Files.readString(new File(getDataFolder(), "themes/example.yml").toPath());
                         Files.writeString(own.toPath(), t.replaceFirst("(?m)^name:.*$", java.util.regex.Matcher.quoteReplacement("name: \"" + f.getName().replaceAll("[\"\\\\]", "") + "\"")));
                     }
-                    Theme t = Theme.read(f, m -> getLogger().warning("themes/" + f.getName() + "　" + m));
+                    Theme t = Theme.read(f, packs.read("themes/" + f.getName() + "/places", shipped, null), m -> getLogger().warning("themes/" + f.getName() + "　" + m));
                     if (t != null) l.add(t);
                 } catch (IOException | RuntimeException e) {
                     getLogger().warning("themes/" + f.getName() + "：讀不了，跳過｜cannot read, skipped: " + e.getMessage());
@@ -148,7 +162,14 @@ public final class SceneryPlugin extends JavaPlugin implements Listener {
         YamlConfiguration had = YamlConfiguration.loadConfiguration(note);
         boolean changed = false;
         try (InputStream in = getResource("themes/files.txt")) {
-            for (String f : new String(in.readAllBytes(), StandardCharsets.UTF_8).trim().split("\\s+")) {
+            // 1.1.0 的英文範例，現在合成一份了
+            Files.deleteIfExists(new File(getDataFolder(), "themes/example.en.yml").toPath());
+            List<String> names = List.of(new String(in.readAllBytes(), StandardCharsets.UTF_8).trim().split("\\s+"));
+            shipped = names.stream().filter(n -> n.endsWith(".yml")).map(n -> "themes/" + n).toList();
+            // 1.1.0 以前每種地方都寫在 theme.yml，改過的搬到 places
+            packs.move("themes/sky_islands/theme.yml", y -> y.getConfigurationSection("groups"), t -> Packs.cut(t, "groups"), shipped.stream().filter(n -> n.contains("/places/")).toList(),
+                    "themes/sky_islands/places/custom.yml", (k, a, b) -> false);
+            for (String f : names) {
                 String name = "themes/" + f, key = f.replace('.', ':');
                 File at = new File(getDataFolder(), name);
                 if (name.endsWith(".yml")) {

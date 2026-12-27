@@ -1,0 +1,22 @@
+sparse_jungle:
+  name: 稀疏叢林 | Sparse jungle
+  biomes: [sparse_jungle]
+
+  mix:
+    #zh 中間那座，再來是旁邊大大小小的島
+    #en The one in the middle, then the islands around it
+    - {files: ["body/big_*", "body/twin_*", "body/mid_*"], weights: {"body/big_*": 10, "body/twin_*": 5, "body/mid_*": 8}}
+    - {files: ["body/mid_*"], count: 0-1, gap: 5-10, rise: -12~12}
+    - {files: ["body/small_*"], count: 1-3, gap: 4-9, rise: -13~13}
+    - {files: ["body/tiny_*"], count: 1-4, gap: 3-8, rise: -12~12}
+
+    #zh 種在島上的。every 是平均幾格地長一個，越小越多。count 是固定幾個
+    #en What stands on the islands. every: one per this many blocks of ground, smaller means more. count: a fixed number
+    - {files: ["pond/water_*"], where: top, count: 0-1, sink: 3, slope: 0}
+    - {files: ["tree/jungle_*"], where: top, every: 220, gap: 4}
+    - {files: ["tree/jungle_bush_*"], where: top, every: 160, gap: 2}
+    - {files: ["rock/stone_*"], where: top, count: 0-2, gap: 2, sink: 1}
+
+  #zh 鋪在地上的，數字是百分之幾
+  #en What covers the ground, in percent
+  cover: {short_grass: 24, fern: 10, melon: 0.4}

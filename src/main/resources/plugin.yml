@@ -1,5 +1,5 @@
 name: RandomScenery
-version: '1.1.0'
+version: '1.2.0'
 author: qian2
 main: me.qian2.scenery.SceneryPlugin
 api-version: '1.21'
