@@ -1,0 +1,214 @@
+# 天空群島：飄在高空的島，照下面的生態域換樣子  Sky islands that change with the land below
+# 每一組都是當場隨機拼的：大島、小島、碎石，抽哪幾塊、朝哪邊、隔多遠、差多高、礦在哪，每次都不一樣
+# Every group is put together on the spot: which islands, which way they face, how far apart, how high, where the ores are
+#
+# 改完打 /scenery reload。打 /scenery place 可以馬上放一組來看  Then type /scenery reload. /scenery place shows you one right away
+# 每一項的意思看 themes/example.yml  Every setting is explained in themes/example.yml
+
+name: 天空群島 | Sky Islands
+enabled: true
+icon: grass_block
+
+# 平均幾格一組，越小越密。兩組之間至少隔 apart 格  Blocks between groups on average, smaller means more. At least apart blocks
+distance: 256
+apart: 128
+
+place: air
+
+# 最低的地方離地面幾格  Blocks between the ground and the lowest part
+height: 55-80
+
+# 礦物照原版的比例  Ores as common as in vanilla
+ores: normal
+
+# 島上不自然生怪，不會佔掉生怪塔的名額。想要有怪就改成 true
+# Monsters do not spawn on the islands, so they never use up the mob cap of your farms. true lets them
+monsters: false
+
+# big 大島   small 小島   shard 碎石
+# count 幾塊   gap 隔幾格   rise 比第一塊高或低幾格
+groups:
+  plains:
+    name: 平原 | Plains
+    biomes: [plains, sunflower_plains]
+    mix:
+      - {files: [big/plains, small/oak, small/big_oak, small/pond], weights: {"big/plains": 6}}
+      - {files: [small/oak, small/big_oak, small/pond], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/grass_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  forest:
+    name: 森林 | Forest
+    biomes: [forest, dappled_forest]
+    mix:
+      - {files: [big/forest, small/oak, small/big_oak], weights: {"big/forest": 4}}
+      - {files: [small/oak, small/big_oak], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/grass_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  flowers:
+    name: 繁花森林 | Flower forest
+    biomes: [flower_forest]
+    mix:
+      - {files: [big/flowers, small/oak, small/pond], weights: {"big/flowers": 4}}
+      - {files: [small/oak, small/pond], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/flower_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  birch:
+    name: 樺木森林 | Birch forest
+    biomes: [birch_forest, old_growth_birch_forest]
+    mix:
+      - {files: [big/birch, small/birch], weights: {"big/birch": 2}}
+      - {files: [small/birch], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/grass_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  taiga:
+    name: 針葉林 | Taiga
+    biomes: [taiga]
+    mix:
+      - {files: [big/taiga, small/spruce, small/rock], weights: {"big/taiga": 4}}
+      - {files: [small/spruce, small/rock], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/fern_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  old_taiga:
+    name: 原生針葉林 | Old growth taiga
+    biomes: [old_growth_pine_taiga, old_growth_spruce_taiga]
+    mix:
+      - {files: [big/old_taiga, small/spruce], weights: {"big/old_taiga": 2}}
+      - {files: [small/spruce], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/fern_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  snow:
+    name: 雪地 | Snowy land
+    biomes: [snowy_taiga, snowy_plains, ice_spikes]
+    mix:
+      - {files: [big/snow, small/snow], weights: {"big/snow": 2}}
+      - {files: [small/snow], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/snow_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  jungle:
+    name: 叢林 | Jungle
+    biomes: [jungle, sparse_jungle, bamboo_jungle]
+    mix:
+      - {files: [big/jungle, small/pond], weights: {"big/jungle": 2}}
+      - {files: [small/pond], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/fern_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  savanna:
+    name: 莽原 | Savanna
+    biomes: [savanna, savanna_plateau]
+    mix:
+      - {files: [big/savanna, small/acacia], weights: {"big/savanna": 2}}
+      - {files: [small/acacia], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/dry_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  desert:
+    name: 沙漠 | Desert
+    biomes: [desert]
+    mix:
+      - {files: [big/desert, small/desert], weights: {"big/desert": 2}}
+      - {files: [small/desert], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/sand_*"], count: 3-6, gap: 3-9, rise: -12~14}
+  badlands:
+    name: 惡地 | Badlands
+    biomes: [badlands, eroded_badlands, wooded_badlands]
+    mix:
+      - {files: [big/badlands, shard/mesa_8, shard/mesa_7], weights: {"big/badlands": 4}}
+      - {files: ["shard/mesa_*"], count: 3-6, gap: 3-9, rise: -12~14}
+  swamp:
+    name: 沼澤 | Swamp
+    biomes: [swamp, mangrove_swamp]
+    mix:
+      - {files: [big/swamp, small/pond], weights: {"big/swamp": 2}}
+      - {files: [small/pond], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/grass_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  dark_forest:
+    name: 黑森林 | Dark forest
+    biomes: [dark_forest]
+    mix:
+      - {files: [big/dark_forest, small/big_oak], weights: {"big/dark_forest": 2}}
+      - {files: [small/big_oak], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/grass_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  mushroom:
+    name: 蘑菇地 | Mushroom fields
+    biomes: [mushroom_fields]
+    mix:
+      - {files: [big/mushroom, shard/myc_8, shard/myc_7], weights: {"big/mushroom": 4}}
+      - {files: ["shard/myc_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  ocean:
+    name: 海洋 | Ocean
+    biomes: [ocean, deep_ocean, lukewarm_ocean, deep_lukewarm_ocean]
+    mix:
+      - {files: [big/plains, big/forest, big/flowers, small/oak, small/big_oak, small/pond], weights: {"big/plains": 2, "big/forest": 2, "big/flowers": 2}}
+      - {files: [small/oak, small/big_oak, small/pond], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/grass_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  warm_ocean:
+    name: 溫暖海洋 | Warm ocean
+    biomes: [warm_ocean]
+    mix:
+      - {files: [big/jungle, small/pond], weights: {"big/jungle": 2}}
+      - {files: [small/pond], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/fern_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  cold_ocean:
+    name: 寒冷海洋 | Cold ocean
+    biomes: [cold_ocean, deep_cold_ocean]
+    mix:
+      - {files: [big/taiga, big/old_taiga, small/spruce, small/rock], weights: {"big/taiga": 2, "big/old_taiga": 2}}
+      - {files: [small/spruce, small/rock], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/fern_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  frozen_ocean:
+    name: 冰凍海洋 | Frozen ocean
+    biomes: [frozen_ocean, deep_frozen_ocean]
+    mix:
+      - {files: [big/snow, small/snow], weights: {"big/snow": 2}}
+      - {files: [small/snow], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/snow_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  cherry:
+    name: 櫻花林 | Cherry grove
+    biomes: [cherry_grove]
+    height: 55-75
+    mix:
+      - {files: [big/cherry, small/cherry], weights: {"big/cherry": 2}}
+      - {files: [small/cherry], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/cherry_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  meadow:
+    name: 草甸 | Meadow
+    biomes: [meadow]
+    height: 55-75
+    mix:
+      - {files: [big/flowers, big/plains, small/oak, small/big_oak], weights: {"big/flowers": 2, "big/plains": 2}}
+      - {files: [small/oak, small/big_oak], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/flower_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/rock_*"], count: 0-1, gap: 3-9, rise: -12~14}
+  windswept:
+    name: 風蝕丘陵 | Windswept hills
+    biomes: [windswept_hills, windswept_gravelly_hills, windswept_forest]
+    height: 55-75
+    mix:
+      - {files: [big/rock_peak, small/rock, small/spruce], weights: {"big/rock_peak": 4}}
+      - {files: [small/rock, small/spruce], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/rock_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/grass_*"], count: 1-2, gap: 3-9, rise: -12~14}
+  snow_peak:
+    name: 雪峰 | Snowy peaks
+    biomes: [snowy_slopes, frozen_peaks, jagged_peaks, grove]
+    height: 28-42
+    mix:
+      - {files: [big/snow_peak, small/snow], weights: {"big/snow_peak": 2}}
+      - {files: [small/snow], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/peak_*"], count: 3-6, gap: 3-9, rise: -12~14}
+  stony_peak:
+    name: 裸岩山峰 | Stony peaks
+    biomes: [stony_peaks]
+    height: 28-42
+    mix:
+      - {files: [big/rock_peak, small/rock], weights: {"big/rock_peak": 2}}
+      - {files: [small/rock], count: 0-2, gap: 4-11, rise: -15~16}
+      - {files: ["shard/rock_*"], count: 3-6, gap: 3-9, rise: -12~14}
+      - {files: ["shard/grass_*"], count: 1-2, gap: 3-9, rise: -12~14}

@@ -1,0 +1,34 @@
+# ==========================================
+#   世界造景  RandomScenery
+# ==========================================
+# 改完存檔，在遊戲裡打 /scenery reload 就好
+# Save the file, then type /scenery reload in game
+#
+# 改壞了？刪掉這個檔案再 reload，就會變回預設
+# Broke something? Delete this file and reload
+#
+# 把投影檔（.litematic）、結構檔（.nbt）或 .schem 丟進 themes 裡的資料夾，就會自己長在新生成的地方
+# Drop .litematic, .nbt or .schem files into a folder inside themes and they grow in newly generated land
+#
+# 已經走過的地方不會變。改了設定，也只影響之後才生成的地方
+# Land that already exists never changes. New settings only affect land generated later
+
+
+# 語言  Language
+# zh_tw 中文   en_us English
+language: zh_tw
+
+# 不想要的主題，寫資料夾的名字  Themes you do not want, by folder name
+# 例 Example:  off: [sky_islands]
+off: []
+
+# 有新版時怎麼辦  When a new version comes out
+# notify 通知管理員，打 /scenery update 才下載   auto 自動下載   off 不檢查
+# notify: tell admins, who can type /scenery update   auto: download by itself   off: never check
+# 下載後重開伺服器才會換上  A downloaded update starts working after a restart
+updates: notify
+
+
+# 多密、多高、長在哪，寫在每個主題自己的 theme.yml   How often, how high and where: see theme.yml in each theme
+# 想加自己的？開一個新資料夾丟檔案進去，或看 themes/example.yml   Your own? Make a new folder and drop files in, or read themes/example.yml
+# 礦物的比例看 ores.yml    文字看 messages.yml    Ores: ores.yml    Texts: messages.yml

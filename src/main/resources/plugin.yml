@@ -1,0 +1,16 @@
+name: RandomScenery
+version: '1.0.0'
+author: qian2
+main: me.qian2.scenery.SceneryPlugin
+api-version: '1.21'
+load: STARTUP
+description: 把投影檔和結構檔丟進資料夾，就會自己長在新生成的地方。內建天空群島
+commands:
+  scenery:
+    description: "世界造景｜Random scenery"
+    usage: /scenery help
+    aliases: [造景]
+permissions:
+  scenery.admin:
+    description: "管理指令｜Admin commands"
+    default: op

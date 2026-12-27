@@ -1,0 +1,99 @@
+# ==========================================
+#   一個主題的設定  Settings of one theme
+# ==========================================
+# 怎麼做自己的主題  How to make your own:
+#   1. 在 themes 裡開一個新資料夾，名字用英文  Make a new folder inside themes
+#   2. 把 .litematic（投影）、.nbt（結構方塊）或 .schem 丟進去  Drop your files into it
+#   3. 打 /scenery reload，資料夾裡會多一份 theme.yml，就是這份  Type /scenery reload and a copy of this file appears in the folder
+#   4. 改完再 reload。打 /scenery place 名字 可以馬上放一組來看  Change it and reload again. /scenery place shows you one right away
+#
+# 只長在還沒生成過的地方  Things only grow in land that has not been generated yet
+# 不要的那一行可以整行刪掉，會用預設  Delete any line you do not need and the default is used
+
+name: 我的主題 | My theme
+enabled: true
+
+# 平均幾格一個，越小越密。樹大約 24，建築大約 300  Blocks between two of them, smaller means more. About 24 for trees, 300 for buildings
+distance: 120
+
+# 長在哪裡  Where it grows
+# ground 地上   water 水面上   air 天上   underground 地底
+place: ground
+
+# 陷進地裡幾格，樹根或地板用  How many blocks sink into the ground, for roots or floors
+sink: 0
+
+# 地面最多差幾格還可以長  How uneven the ground may be
+slope: 3
+
+# 只在這些生態域，留空就是全部。* 代表任何字，前面加 ! 就是不要
+# Only in these biomes, empty for all. * stands for anything and ! means never
+# 例 Example:  biomes: ["*forest", "!dark_forest"]
+biomes: []
+
+
+# ---------- 用得到再打開，拿掉最前面的 #  Optional. Remove the # to use ----------
+
+# 兩個之間至少隔幾格，預設是 distance 的一半  At least this many blocks between two, half of distance by default
+#apart: 60
+
+# 有幾成的機會真的長（%）  Chance that one really grows (%)
+#chance: 100
+
+# 天上的離地幾格，地底的在地面下幾格  Blocks above the ground for air, below it for underground
+#height: 55-80
+
+# 只站在這些方塊上，小東西才看得到  Only on these blocks. Checked for small things
+#on: [grass_block, dirt, podzol]
+
+# 哪些世界。normal 主世界   the_end 終界，也可以寫世界的名字  Which worlds. World names work too
+#worlds: [normal]
+
+# 隨機轉方向  Turn at random
+#turn: true
+
+# 底下懸空就往下補到地面，蓋房子用  Fill the gap below down to the ground, for buildings
+#foundation: true
+
+# 檔案裡的空氣也算，會把那裡挖空，地底的房間用  Air in the file counts too and digs out the space, for underground rooms
+#dig: true
+
+# 箱子裡放什麼，寫原版的戰利品表  What is inside chests, as a vanilla loot table
+#loot: minecraft:chests/simple_dungeon
+
+# 礦物。keep 照檔案   normal 換成原版的比例   none 全部變石頭
+# Ores. keep: as in the file   normal: as common as in vanilla   none: all stone
+#ores: keep
+
+# false 就不會在上面自然生怪  false keeps monsters from spawning on it
+#monsters: true
+
+# 換掉方塊，同一個檔案可以變成別種顏色  Swap blocks, so one file can come in another colour
+#swap: {oak_leaves: cherry_leaves, oak_log: cherry_log}
+
+# 哪個比較常出現，沒寫的是 1  How often each file is picked, 1 if not listed
+#weights: {big_tree: 1, small_tree: 5}
+
+
+# ---------- 隨機拼  Random mixes ----------
+# 不想只放一塊，可以叫它當場拼。第一行是中間那塊，其他的往外找空位，不會疊在一起
+# Instead of single pieces, have a group put together on the spot. The first line is the middle, the rest find room around it
+#   files  從哪些檔案抽，可以寫資料夾和 *   count 幾塊   gap 隔幾格   rise 天上的高低差
+#   files  which files, folders and * work   count how many   gap blocks between them   rise higher or lower, in the air only
+#mix:
+#  - {files: [house]}
+#  - {files: [tent, cart], count: 1-3, gap: 3-8}
+#  - {files: ["small/*"], count: 2-6, gap: 2-10}
+
+
+# ---------- 不同地方長不同的  Different things in different places ----------
+# 上面每一項都可以寫在組裡，只改那一組。子資料夾的名字跟組一樣，就會自己用那個資料夾
+# Anything above can be set for one group. A group uses the subfolder with the same name by itself
+#groups:
+#  warm:
+#    name: 溫暖的 | Warm
+#    biomes: [savanna, desert]
+#  cold:
+#    name: 寒冷的 | Cold
+#    biomes: ["snowy_*"]
+#    sink: 1

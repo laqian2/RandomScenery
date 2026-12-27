@@ -1,0 +1,46 @@
+# 主題寫 ores: normal 的時候，石頭裡的礦照這裡放  Used by themes with  ores: normal
+# 比例是從原版 26.3 的 1,402 個區塊量出來的  Measured from 1,402 real vanilla 26.3 chunks
+#
+# 一塊東西沒有地底那麼厚，所以把原版 top 到 bottom 的分佈，壓縮進地面以下 squeeze 格
+# 越往底部，礦越深層。薄的只會有上層的礦
+# A piece is not as deep as the world, so everything from top to bottom is squeezed into this many blocks below its surface
+# The further down, the deeper the ores. Thin pieces only hold shallow ones
+top: 72
+bottom: -64
+squeeze: 22
+
+ores:
+  # percent      原版的高度 佔石頭的百分比，中間會自己算  height in the world, then percent of stone. Heights in between are worked out
+  # vein         一脈大約幾塊  Blocks in a vein, roughly
+  # buried       true 就不會露在外面  true keeps it out of sight
+  # extra-biomes 這些地方多給 extra-percent  These places get extra-percent more
+  # enabled      false 就不放這種  false leaves it out
+  coal:
+    vein: 12
+    percent: ["-56 0", "-40 0", "-24 0", "-8 0.00155", "8 0.175", "24 0.477", "40 0.763", "56 1.03", "72 1.36", "88 1.46"]
+  iron:
+    vein: 6
+    percent: ["-56 0.152", "-40 0.193", "-24 0.218", "-8 0.363", "8 0.595", "24 0.552", "40 0.305", "56 0.0973", "72 0.0322", "88 0.0911"]
+  copper:
+    vein: 8
+    percent: ["-56 0", "-40 0", "-24 0.000986", "-8 0.134", "8 0.374", "24 0.574", "40 0.737", "56 0.712", "72 0.514", "88 0.296"]
+  gold:
+    vein: 6
+    percent: ["-56 0.123", "-40 0.113", "-24 0.186", "-8 0.171", "8 0.104", "24 0.0365", "40 4.12e-05", "56 0", "72 0", "88 0"]
+    extra-biomes: ["*badlands"]
+    extra-percent: 0.5
+  redstone:
+    vein: 5
+    percent: ["-56 0.47", "-40 0.251", "-24 0.111", "-8 0.112", "8 0.101", "24 0", "40 0", "56 0", "72 0", "88 0"]
+  lapis:
+    vein: 5
+    buried: true
+    percent: ["-56 0.0598", "-40 0.0574", "-24 0.0891", "-8 0.15", "8 0.144", "24 0.0856", "40 0.0561", "56 0.0525", "72 0.000376", "88 0"]
+  diamond:
+    vein: 4
+    buried: true
+    percent: ["-56 0.226", "-40 0.192", "-24 0.155", "-8 0.104", "8 0.0165", "24 2.15e-05", "40 0", "56 0", "72 0", "88 0"]
+  emerald:
+    vein: 1
+    extra-biomes: [cherry_grove, meadow, grove, "windswept_*", snowy_slopes, "*_peaks"]
+    extra-percent: 0.1
