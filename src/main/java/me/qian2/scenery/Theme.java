@@ -45,7 +45,7 @@ final class Theme {
         Rules.Range height;
         List<String> biomes, on, worlds;
         int weight, sink, slope;
-        boolean turn, foundation, monsters;
+        boolean turn, foundation;
         List<Module> mix = new ArrayList<>();
         /** 小到可以在一個區塊裡長完，像一棵樹。這種直接看真的地面。 */
         boolean small;
@@ -160,7 +160,7 @@ final class Theme {
         };
         o.height = range(at.apply("height"), usual, where + "height", say);
         o.biomes = words(at.apply("biomes"));
-        o.on = words(at.apply("on"));
+        o.on = words(at.apply("stand-on"));
         o.worlds = words(at.apply("worlds"));
         if (at.apply("worlds") == null) o.worlds = List.of("normal");
         o.weight = Math.max(0, number(at.apply("weight"), 1));
@@ -168,7 +168,6 @@ final class Theme {
         o.slope = number(at.apply("slope"), 3);
         o.turn = yes(at.apply("turn"), true);
         o.foundation = yes(at.apply("foundation"), false);
-        o.monsters = yes(at.apply("monsters"), true);
         o.ores = str(at.apply("ores"), "keep").toLowerCase(Locale.ROOT);
         o.loot = at.apply("loot") == null ? null : str(at.apply("loot"), null);
         if (o.loot != null && NamespacedKey.fromString(o.loot) == null) {

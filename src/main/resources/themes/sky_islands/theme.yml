@@ -1,32 +1,40 @@
-# 天空群島：飄在高空的島，照下面的生態域換樣子  Sky islands that change with the land below
-# 每一組都是當場隨機拼的：大島、小島、碎石，抽哪幾塊、朝哪邊、隔多遠、差多高、礦在哪，每次都不一樣
-# Every group is put together on the spot: which islands, which way they face, how far apart, how high, where the ores are
-#
-# 改完打 /scenery reload。打 /scenery place 可以馬上放一組來看  Then type /scenery reload. /scenery place shows you one right away
-# 每一項的意思看 themes/example.yml  Every setting is explained in themes/example.yml
+# 天空群島  Sky Islands
+# 改完打 /scenery reload，之後新生成的地方才會變。想馬上看就打 /scenery place 天空群島
+# Type /scenery reload after a change. Only new land is affected. /scenery place sky_islands shows one right away
 
 name: 天空群島 | Sky Islands
+
+
+# ===== 平常只要改這三個  The three you may want to change =====
+
+# 不要空島就改成 false  false for no islands
 enabled: true
-icon: grass_block
 
-# 平均幾格一組，越小越密。兩組之間至少隔 apart 格  Blocks between groups on average, smaller means more. At least apart blocks
+# 平均隔幾格有一組。數字越小越多  One group about every this many blocks. Smaller means more
 distance: 256
-apart: 128
 
-place: air
-
-# 最低的地方離地面幾格  Blocks between the ground and the lowest part
+# 離地面幾格，會在這個範圍隨機。山上的另外寫在下面  Blocks above the ground. Mountains have their own below
 height: 55-80
 
-# 礦物照原版的比例  Ores as common as in vanilla
+
+# ===== 下面不改也沒關係  No need to change anything below =====
+
+place: air
+icon: grass_block
+
+# 兩組之間至少隔幾格  At least this many blocks between two groups
+apart: 128
+
+# 礦物照原版的比例  Vanilla amounts of ore
 ores: normal
 
-# 島上不自然生怪，不會佔掉生怪塔的名額。想要有怪就改成 true
-# Monsters do not spawn on the islands, so they never use up the mob cap of your farms. true lets them
-monsters: false
-
-# big 大島   small 小島   shard 碎石
-# count 幾塊   gap 隔幾格   rise 比第一塊高或低幾格
+# 每一種地方長什麼樣子。例如平原：  What grows over each kind of place. For example, over plains:
+#   第一行是中間的島，大島最常抽到，偶爾是小島   the first line is the island in the middle, usually a big one
+#   第二行是旁邊的小島，0 到 2 座                then 0 to 2 small islands beside it
+#   第三、四行是散在四周的碎石                   then rubble scattered around
+#   count 幾塊   gap 隔幾格   rise 比中間的高或低幾格   weights 誰比較常抽到
+#   count how many   gap blocks between   rise higher or lower than the middle   weights which is drawn more
+# 不要某一種地方，就把那一段整個刪掉  Delete a whole part to have no islands over that kind of place
 groups:
   plains:
     name: 平原 | Plains

@@ -30,5 +30,5 @@ updates: notify
 
 
 # 多密、多高、長在哪，寫在每個主題自己的 theme.yml   How often, how high and where: see theme.yml in each theme
-# 想加自己的？開一個新資料夾丟檔案進去，或看 themes/example.yml   Your own? Make a new folder and drop files in, or read themes/example.yml
+# 想加自己的？開一個新資料夾丟檔案進去，或看 themes/example.yml   Your own? Make a new folder and drop files in, or read themes/example.en.yml
 # 礦物的比例看 ores.yml    文字看 messages.yml    Ores: ores.yml    Texts: messages.yml

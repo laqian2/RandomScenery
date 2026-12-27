@@ -5,6 +5,7 @@
 Save the file and type `/scenery reload`. Land generated from then on uses the new settings. Anything written wrong is skipped and the console says where.
 
 - [A theme in three minutes](#a-theme-in-three-minutes)
+- [What to change for what you want](#what-to-change-for-what-you-want)
 - [Examples to copy](#examples-to-copy)
 - [Every setting](#every-setting)
 - [Random mixes](#random-mixes)
@@ -21,6 +22,23 @@ Save the file and type `/scenery reload`. Land generated from then on uses the n
 
 It also shows up in the test chest, `/scenery menu`. To share a theme, give people the whole folder.
 
+## What to change for what you want
+
+| I want | Write |
+| --- | --- |
+| More or fewer | `distance: 120`, smaller means more |
+| Only in some places | `biomes: [plains, forest]` |
+| Up in the sky | `place: air` and `height: 55-80` |
+| No roots showing | `sink: 1` |
+| No floating houses | `foundation: true` |
+| It to grow more easily | `slope: 6`, larger is less picky about the ground |
+| Something in the chests | `loot: minecraft:chests/simple_dungeon` |
+| Ores in the stone | `ores: normal` |
+| Other colours | `swap: {oak_log: cherry_log}` |
+| Some common, some rare | `weights: {small: 5, big: 1}` |
+| Several at once, different every time | [Random mixes](#random-mixes) |
+| Different things in deserts and snow | [Different things in different places](#different-things-in-different-places) |
+
 ## Examples to copy
 
 Now and then a big tree in the forest:
@@ -31,7 +49,7 @@ distance: 48
 place: ground
 sink: 1
 biomes: ["*forest"]
-on: [grass_block, dirt, podzol]
+stand-on: [grass_block, dirt, podzol]
 ```
 
 Huts on flat land, with something in the chests:
@@ -74,7 +92,7 @@ All of them are optional. Unless it says top level only, a setting can go inside
 | `sink` | Blocks that sink into the ground | `0` |
 | `slope` | How uneven the ground may be, in blocks | `3` |
 | `foundation` | Fill the gap below down to the ground, up to 16 blocks | `false` |
-| `on` | Only on these blocks. Checked for pieces up to 32 blocks wide | any |
+| `stand-on` | Only on these blocks. Checked for pieces up to 32 blocks wide | any |
 | `biomes` | Only in these biomes. `*` stands for anything, `!` in front means never | all |
 | `worlds` | `normal`, `the_end`, `nether` or the name of a world | `normal` |
 | `files` | Which files. No extension needed, folders and `*` work | the subfolder named like the group, otherwise all |
@@ -86,7 +104,6 @@ All of them are optional. Unless it says top level only, a setting can go inside
 | `swap` | Swap blocks, such as `{oak_log: cherry_log}`. Directions are kept when both have them | none |
 | `ores` | `keep` as in the file, `normal` as common as in vanilla, `none` all stone | `keep` |
 | `loot` | Loot table for chests and barrels, such as `minecraft:chests/simple_dungeon` | empty |
-| `monsters` | `false` keeps monsters from spawning on it | `true` |
 | `dig` | Air in the files counts too and digs out the space. Top level only | `false` |
 | `icon` | Icon in the test chest | picked from the file |
 

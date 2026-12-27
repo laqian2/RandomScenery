@@ -55,9 +55,9 @@ Permission `scenery.admin`, given to operators by default.
 
 | Command | Use |
 | --- | --- |
-| `/scenery menu [word]` | Open the test chest. Left-click places one, right-click flies you to the nearest |
-| `/scenery go [name]` | Fly to the nearest one. Type it again there to visit the next |
-| `/scenery place [name]` | Place one here to look at |
+| `/scenery menu [word]` | Open the test chest. Left-click places one, right-click takes you to the nearest |
+| `/scenery go [theme] [kind]` | Go to the nearest one, and type it again for the next. With nothing after it, the nearest of any theme |
+| `/scenery place [theme] [kind]` | Place one here to look at |
 | `/scenery undo` | Take away the last one you placed, up to ten times |
 | `/scenery list`, `reload` | See the themes, read settings and files again |
 | `/scenery update` | Update, along with the other Random plugins. Add `only` for just this one |
@@ -68,7 +68,7 @@ Permission `scenery.admin`, given to operators by default.
 | --- | --- |
 | `config.yml` | Language, themes to turn off, updates |
 | `themes/` | Each folder is a theme |
-| `themes/example.yml` | What every theme setting means |
+| `themes/example.en.yml` | How to set up a theme. The first four settings are all you need |
 | `ores.yml` | How common ores are |
 | `messages.yml` | Texts |
 

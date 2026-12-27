@@ -5,6 +5,7 @@
 改完存檔，打 `/scenery reload` 就生效，之後生成的地方照新的長。寫錯的那一項會略過，後台會說是哪裡。
 
 - [三分鐘加一個主題](#三分鐘加一個主題)
+- [想要什麼，改哪裡](#想要什麼改哪裡)
 - [可以直接抄的例子](#可以直接抄的例子)
 - [每一項設定](#每一項設定)
 - [隨機拼](#隨機拼)
@@ -21,6 +22,23 @@
 
 測試箱子 `/scenery menu` 也會自己多出這一項。想分享給別人，把整個資料夾給他就好。
 
+## 想要什麼，改哪裡
+
+| 我想要 | 就寫 |
+| --- | --- |
+| 多一點、少一點 | `distance: 120`，數字越小越多 |
+| 只在某些地方 | `biomes: [plains, forest]` |
+| 長在天上 | `place: air` 和 `height: 55-80` |
+| 樹根不要露出來 | `sink: 1` |
+| 房子不要懸空 | `foundation: true` |
+| 太常長不出來 | `slope: 6`，數字越大越不挑地面 |
+| 箱子裡有東西 | `loot: minecraft:chests/simple_dungeon` |
+| 石頭裡有礦 | `ores: normal` |
+| 換顏色 | `swap: {oak_log: cherry_log}` |
+| 有的常見、有的稀有 | `weights: {small: 5, big: 1}` |
+| 一次長好幾個，每次不一樣 | [隨機拼](#隨機拼) |
+| 沙漠和雪地長不同的 | [不同地方長不同的](#不同地方長不同的) |
+
 ## 可以直接抄的例子
 
 森林裡偶爾一棵大樹：
@@ -31,7 +49,7 @@ distance: 48
 place: ground
 sink: 1
 biomes: ["*forest"]
-on: [grass_block, dirt, podzol]
+stand-on: [grass_block, dirt, podzol]
 ```
 
 平地上的小屋，箱子裡有東西：
@@ -74,7 +92,7 @@ mix:
 | `sink` | 陷進地裡幾格 | `0` |
 | `slope` | 地面最多差幾格 | `3` |
 | `foundation` | 底下懸空的地方往下補到地面，最多 16 格 | `false` |
-| `on` | 只站在這些方塊上。寬 32 格以內的才看得到 | 都可以 |
+| `stand-on` | 只站在這些方塊上。寬 32 格以內的才看得到 | 都可以 |
 | `biomes` | 只在這些生態域。`*` 代表任何字，前面加 `!` 就是不要 | 全部 |
 | `worlds` | `normal`、`the_end`、`nether` 或世界的名字 | `normal` |
 | `files` | 用哪些檔案，不用寫副檔名，可以寫資料夾和 `*` | 跟組同名的子資料夾，沒有的話就是全部 |
@@ -86,7 +104,6 @@ mix:
 | `swap` | 換掉方塊，例如 `{oak_log: cherry_log}`。兩邊的方向一樣就會照留 | 不換 |
 | `ores` | `keep` 照檔案、`normal` 換成原版的比例、`none` 全部變石頭 | `keep` |
 | `loot` | 箱子和木桶的戰利品表，例如 `minecraft:chests/simple_dungeon` | 空的 |
-| `monsters` | `false` 就不在上面自然生怪 | `true` |
 | `dig` | 檔案裡的空氣也算，把那裡挖空。只能寫在最外面 | `false` |
 | `icon` | 測試箱子裡的圖示 | 從檔案裡挑 |
 

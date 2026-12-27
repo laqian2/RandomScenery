@@ -55,9 +55,9 @@ Minecraft 伺服器插件，支援 Paper、Spigot 26.3
 
 | 指令 | 用途 |
 | --- | --- |
-| `/scenery menu [關鍵字]` | 打開測試箱子，左鍵放一組，右鍵飛去最近的一座 |
-| `/scenery go [名字]` | 帶你飛去最近的一座，站在旁邊再打一次就去下一座 |
-| `/scenery place [名字]` | 在這裡放一組來看 |
+| `/scenery menu [關鍵字]` | 打開測試箱子，左鍵放一個，右鍵去最近的一個 |
+| `/scenery go [主題] [種類]` | 帶你去最近的一個，再打一次去下一個。什麼都不寫就是最近的任何一個 |
+| `/scenery place [主題] [種類]` | 在這裡放一個來看 |
 | `/scenery undo` | 拿掉剛才放的，最多往回十次 |
 | `/scenery list`、`reload` | 看有哪些主題、重讀設定和檔案 |
 | `/scenery update` | 更新（其他 Random 系列一起，加 `only` 就只更新這個） |
@@ -68,7 +68,7 @@ Minecraft 伺服器插件，支援 Paper、Spigot 26.3
 | --- | --- |
 | `config.yml` | 語言、關掉哪些主題、更新 |
 | `themes/` | 每個資料夾是一個主題 |
-| `themes/example.yml` | 主題的每一項設定是什麼意思 |
+| `themes/example.yml` | 主題怎麼設定，先看前面四項就夠了 |
 | `ores.yml` | 礦物的比例 |
 | `messages.yml` | 訊息文字 |
 

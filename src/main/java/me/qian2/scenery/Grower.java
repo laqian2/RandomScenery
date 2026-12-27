@@ -140,7 +140,7 @@ final class Grower extends BlockPopulator {
                     if (!tried.add(t.id + "|" + x + "|" + z)) continue;
                     Plot p = plan(t, x, z);
                     if (p == null) continue;
-                    // 先寫下來再長。當機之後才接得起來，不會只剩半座
+                    // 先寫下來再長。當機之後才接得起來，不會只剩一半
                     try {
                         Files.createDirectories(log.getParentFile().toPath());
                         Files.writeString(log.toPath(), p.line() + "\n", StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
@@ -220,14 +220,18 @@ final class Grower extends BlockPopulator {
 
     // ==================== 小東西 ====================
 
+    record Guess(Theme.Group group, int x, int y, int z) {}
+
     /** 小東西只能猜：還沒生成、生態域也對的地方。到了那裡，地面不合的話還是可能沒有。 */
-    int[] hint(Theme t, Theme.Group only, int cx, int cz) {
+    Guess guess(Theme t, Theme.Group only, int cx, int cz) {
         Cell c = cell(t, cx, cz);
         if (c == null) return null;
         int y = noise.surface(c.x, c.z);
         if (y == Composer.NONE || old.has(c.x >> 4, c.z >> 4)) return null;
         Theme.Group g = choose(t, noise.biome(c.x, y + 1, c.z), c.random);
-        return g == null || !g.small || only != null && g != only ? null : SceneryPlugin.view(c.x, y, c.z, c.x, y + 8, c.z);
+        if (g == null || !g.small || only != null && g != only) return null;
+        // 地底的報大概的深度
+        return new Guess(g, c.x, g.place == Theme.Place.UNDERGROUND ? y - (g.height.from() + g.height.to()) / 2 - 8 : y, c.z);
     }
 
     /** 一棵樹、一塊石頭這種：中心在這個區塊的才放，看的是真的地面。 */

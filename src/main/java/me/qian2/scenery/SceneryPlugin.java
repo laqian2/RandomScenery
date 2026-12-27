@@ -9,17 +9,14 @@ import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.block.Block;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.world.WorldInitEvent;
 import org.bukkit.event.world.WorldUnloadEvent;
@@ -50,8 +47,6 @@ public final class SceneryPlugin extends JavaPlugin implements Listener {
     private Hand hand;
     /** 正在找地方的人，連打不會越找越多。 */
     private final java.util.Set<UUID> looking = ConcurrentHashMap.newKeySet();
-    /** 有沒有哪個主題不要生怪。沒有的話，生怪事件看一眼就走。 */
-    private volatile boolean quiet;
 
     Grower.Setup setup() { return setup; }
 
@@ -100,7 +95,7 @@ public final class SceneryPlugin extends JavaPlugin implements Listener {
     // ==================== 設定 ====================
 
     private void read() {
-        for (String f : List.of("config.yml", "ores.yml", "messages.yml", "themes/example.yml")) updates.sync(f);
+        for (String f : List.of("config.yml", "ores.yml", "messages.yml", "themes/example.yml", "themes/example.en.yml")) updates.sync(f);
         shipped();
         updates.report();
         reloadConfig();
@@ -116,7 +111,7 @@ public final class SceneryPlugin extends JavaPlugin implements Listener {
                     // 只丟了檔案、還沒有設定的，送一份可以直接改的
                     File own = new File(f, "theme.yml");
                     if (!own.exists()) {
-                        String t = Files.readString(new File(getDataFolder(), "themes/example.yml").toPath());
+                        String t = Files.readString(new File(getDataFolder(), Text.english() ? "themes/example.en.yml" : "themes/example.yml").toPath());
                         Files.writeString(own.toPath(), t.replaceFirst("(?m)^name:.*$", java.util.regex.Matcher.quoteReplacement("name: \"" + f.getName().replaceAll("[\"\\\\]", "") + "\"")));
                     }
                     Theme t = Theme.read(f, m -> getLogger().warning("themes/" + f.getName() + "　" + m));
@@ -128,7 +123,6 @@ public final class SceneryPlugin extends JavaPlugin implements Listener {
         }
         Map<String, Theme> by = new LinkedHashMap<>();
         for (Theme t : l) by.put(t.id, t);
-        quiet = l.stream().anyMatch(t -> t.groups.stream().anyMatch(g -> !g.monsters));
         setup = new Grower.Setup(List.copyOf(l), by, new Ores(yml("ores.yml")));
         for (Grower g : growers.values()) g.use(setup);
     }
@@ -184,27 +178,6 @@ public final class SceneryPlugin extends JavaPlugin implements Listener {
     @EventHandler
     public void on(PlayerJoinEvent e) { auto.greet(e.getPlayer()); }
 
-    /** monsters: false 的地方不自然生怪。要真的站在這組東西的方塊上才算，旁邊自己蓋的生怪塔不受影響。 */
-    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
-    public void on(CreatureSpawnEvent e) {
-        if (!quiet || e.getSpawnReason() != CreatureSpawnEvent.SpawnReason.NATURAL || !(e.getEntity() instanceof Monster)) return;
-        Location at = e.getLocation();
-        Grower g = growers.get(at.getWorld().getUID());
-        if (g == null) return;
-        int x = at.getBlockX(), y = at.getBlockY() - 1, z = at.getBlockZ();
-        for (Plot p : g.at(x >> 4, z >> 4)) {
-            if (p.group.monsters || y < p.y0 || y > p.y1 || x < p.x0 || x > p.x1 || z < p.z0 || z > p.z1) continue;
-            Plot.Slice s = p.slices(setup.ores()).get(Plot.key(x >> 4, z >> 4));
-            if (s == null) continue;
-            int key = x & 15 | (z & 15) << 4 | y + 1024 << 8;
-            Block b = at.getWorld().getBlockAt(x, y, z);
-            for (int i = 0; i < s.n; i++) if (s.at[i] == key && s.what[i].getMaterial() == b.getType()) {
-                e.setCancelled(true);
-                return;
-            }
-        }
-    }
-
     // ==================== 指令 ====================
 
     @Override
@@ -226,7 +199,8 @@ public final class SceneryPlugin extends JavaPlugin implements Listener {
             }
             case "go", "place" -> {
                 Object found = find(a);
-                if (found == null) Text.send(s, a.length < 2 ? "which" : "no-such", a.length < 2 ? "" : a[1]);
+                if (what.equals("go") && a.length < 2) go(p, null, null);
+                else if (found == null) Text.send(s, a.length < 2 ? "which" : "no-such", String.join(" ", java.util.Arrays.copyOfRange(a, 1, a.length)));
                 else if (what.equals("go")) go(p, found instanceof Theme t ? t : ((Theme.Group) found).theme, found instanceof Theme.Group g ? g : null);
                 else place(p, found instanceof Theme t ? suited(t, p) : (Theme.Group) found);
             }
@@ -264,14 +238,23 @@ public final class SceneryPlugin extends JavaPlugin implements Listener {
         return l.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(l.size()));
     }
 
-    /** 主題或組，英文代號和看到的名字都認。 */
+    /** 主題，或主題加上裡面的一種。只寫裡面的名字也認。英文代號和看到的名字都可以。 */
     private Object find(String[] a) {
         if (a.length < 2) return setup.themes().size() == 1 ? setup.themes().get(0) : null;
-        for (int i = a.length - 1; i > 0; i--) {
-            for (Theme t : setup.themes()) if (i == 1 && named(t.id, t.name, a[1])) return t;
-            for (Theme t : setup.themes()) for (Theme.Group g : t.groups) if (named(g.id, g.name, a[i])) return g;
+        for (Theme t : setup.themes()) {
+            if (!named(t.id, t.name, a[1])) continue;
+            if (a.length < 3) return t;
+            for (Theme.Group g : t.groups) if (named(g.id, g.name, a[2])) return g;
+            return null;
         }
+        if (a.length == 2) for (Theme t : setup.themes()) for (Theme.Group g : t.groups) if (named(g.id, g.name, a[1])) return g;
         return null;
+    }
+
+    /** 給人看的名字，一定帶著主題，才不會把「天空群島的冰凍海洋」看成真的海。 */
+    static String title(Theme t, Theme.Group g) {
+        String n = Text.pick(t.name);
+        return g == null || t.groups.size() < 2 ? n : Text.english() ? n + " (" + Text.pick(g.name) + ")" : n + "（" + Text.pick(g.name) + "）";
     }
 
     private static boolean named(String id, String name, String word) { return id.equalsIgnoreCase(word) || Text.pick(name).replace(" ", "").equalsIgnoreCase(word); }
@@ -283,75 +266,93 @@ public final class SceneryPlugin extends JavaPlugin implements Listener {
         double yaw = Math.toRadians(at.getYaw());
         int x = (int) Math.floor(at.getX() - Math.sin(yaw) * far), z = (int) Math.floor(at.getZ() + Math.cos(yaw) * far);
         Plot o = hand.place(p.getWorld(), g, x, z, setup.ores(), () -> { });
-        if (o == null) Text.send(p, "no-room", Text.pick(g.name));
-        else Text.send(p, g.place == Theme.Place.AIR ? "placed-above" : "placed", Text.pick(g.name), Math.max(1, o.y0 - at.getBlockY()));
+        if (o == null) Text.send(p, "no-room", title(g.theme, g));
+        else Text.send(p, g.place == Theme.Place.AIR ? "placed-above" : "placed", title(g.theme, g), Math.max(1, o.y0 - at.getBlockY()));
     }
 
-    /** 帶人去最近的一組。在背景找，找到才傳送。 */
+    /** 找到的地方。view 是人站的位置和要看的位置；guess 是還沒生成、到了才知道地面合不合的小東西。 */
+    private record Found(int[] view, Theme.Group group, boolean guess, double far) {}
+
+    /** 帶人去最近的一個。t 是 null 就是哪個主題都可以。在背景找，找到才傳送。 */
     void go(Player p, Theme t, Theme.Group only) {
         Grower w = growers.get(p.getWorld().getUID());
+        List<Theme> all = t == null ? setup.themes() : List.of(t);
         if (w == null || !looking.add(p.getUniqueId())) return;
         int px = p.getLocation().getBlockX(), pz = p.getLocation().getBlockZ();
-        Text.send(p, "looking", Text.pick(only == null ? t.name : only.name));
+        if (t == null) Text.send(p, "looking-any");
+        else Text.send(p, "looking", title(t, only));
         Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
-            int[] hit = null;
+            Found hit = null;
             try {
-                hit = search(w, t, only, px, pz);
+                for (Theme x : all) {
+                    Found f = search(w, x, only, px, pz, hit == null ? Double.MAX_VALUE : hit.far);
+                    if (f != null) hit = f;
+                }
             } finally {
                 looking.remove(p.getUniqueId());
-                int[] at = hit;
-                if (isEnabled()) Bukkit.getScheduler().runTask(this, () -> arrive(p, w.world, t, only, at));
+                Found f = hit;
+                if (isEnabled()) Bukkit.getScheduler().runTask(this, () -> arrive(p, w.world, t == null ? null : title(t, only), f));
             }
         });
     }
 
-    private void arrive(Player p, World w, Theme t, Theme.Group only, int[] at) {
+    private void arrive(Player p, World w, String wanted, Found f) {
         if (!p.isOnline()) return;
-        String name = Text.pick(only == null ? t.name : only.name);
-        if (at == null) {
-            Text.send(p, "none-near", name);
+        if (f == null) {
+            if (wanted == null) Text.send(p, "none-near-any");
+            else Text.send(p, "none-near", wanted);
             return;
         }
-        // 停在旁邊、差不多高的地方，才看得到全貌
-        Location l = new Location(w, at[0] + 0.5, at[1], at[2] + 0.5);
-        l.setDirection(new org.bukkit.util.Vector(at[3] - at[0], at[4] - at[1], at[5] - at[2]));
+        String name = title(f.group.theme, f.group);
+        int[] at = f.view;
         if (!p.getAllowFlight()) {
             // 不能飛的人不丟在半空中
             Text.send(p, "found-at", name, at[3], at[4], at[5]);
             return;
         }
+        // 停在旁邊、差不多高的地方，才看得到全貌
+        Location l = new Location(w, at[0] + 0.5, at[1], at[2] + 0.5);
+        if (f.group.place != Theme.Place.AIR) {
+            // 地上的可能停在山裡或樹裡，往上移到地面之上。地底的就停在它正上方
+            if (f.group.place == Theme.Place.UNDERGROUND) l = new Location(w, at[3] + 0.5, at[4], at[5] + 0.5);
+            l.setY(Math.max(l.getY(), w.getHighestBlockYAt(l) + 3));
+        }
+        l.setDirection(new org.bukkit.util.Vector(at[3] + 0.5 - l.getX(), at[4] - l.getY(), at[5] + 0.5 - l.getZ()));
         p.teleport(l);
         p.setFlying(true);
-        Text.send(p, "arrived", name);
+        if (f.group.place == Theme.Place.UNDERGROUND) Text.send(p, "arrived-below", name, l.getBlockY() - at[4]);
+        else Text.send(p, f.guess ? "arrived-guess" : "arrived", name);
     }
 
-    /** 回傳人站的位置和要看的位置。先看已經長出來的，再往外一圈一圈問還沒生成的地方。 */
-    private int[] search(Grower w, Theme t, Theme.Group only, int px, int pz) {
-        int[] best = null;
-        double near = Double.MAX_VALUE;
+    /** 比 near 更近的才算。先看已經長出來的，再往外一圈一圈問還沒生成的地方。 */
+    private Found search(Grower w, Theme t, Theme.Group only, int px, int pz, double near) {
+        Found best = null;
         for (Plot o : w.all()) {
             if (o.theme != t || only != null && o.group != only) continue;
             double d = Math.hypot((o.x0 + o.x1) / 2.0 - px, (o.z0 + o.z1) / 2.0 - pz);
-            // 已經站在旁邊的那座不算，連打就會去下一座
-            if (d > 90 && d < near) {
-                near = d;
-                best = view(o.x0, o.y0, o.z0, o.x1, o.y1, o.z1);
-            }
+            // 已經站在旁邊的不算，連打就會去下一個
+            if (d > 90 && d < near) best = new Found(view(o.x0, o.y0, o.z0, o.x1, o.y1, o.z1), o.group, false, near = d);
         }
         int cx = Math.floorDiv(px, t.distance), cz = Math.floorDiv(pz, t.distance), asked = 0;
         for (int r = 0; r < 400 && asked < 6000 && (r - 1) * (double) t.distance < near; r++) for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
             if (Math.max(Math.abs(x), Math.abs(z)) != r) continue;
             asked++;
-            int[] v = null;
+            int[] v;
+            Theme.Group g;
+            boolean guess = false;
             Plot o = w.plan(t, cx + x, cz + z);
-            if (o != null && (only == null || o.group == only)) v = view(o.x0, o.y0, o.z0, o.x1, o.y1, o.z1);
-            else if (o == null) v = w.hint(t, only, cx + x, cz + z);
+            if (o != null) {
+                g = o.group;
+                v = only == null || g == only ? view(o.x0, o.y0, o.z0, o.x1, o.y1, o.z1) : null;
+            } else {
+                Grower.Guess h = w.guess(t, only, cx + x, cz + z);
+                g = h == null ? null : h.group();
+                v = h == null ? null : view(h.x(), h.y(), h.z(), h.x(), h.y() + 8, h.z());
+                guess = true;
+            }
             if (v == null) continue;
             double d = Math.hypot(v[3] - px, v[5] - pz);
-            if (d > 90 && d < near) {
-                near = d;
-                best = v;
-            }
+            if (d > 90 && d < near) best = new Found(v, g, guess, near = d);
         }
         return best;
     }
@@ -368,7 +369,9 @@ public final class SceneryPlugin extends JavaPlugin implements Listener {
         if (a.length == 1) l.addAll(COMMANDS);
         else if (a.length == 2 && List.of("go", "place", "menu").contains(a[0].toLowerCase(Locale.ROOT))) for (Theme t : setup.themes()) {
             l.add(Text.english() ? t.id : Text.pick(t.name).replace(" ", ""));
-            for (Theme.Group g : t.groups) if (!g.id.isEmpty()) l.add(Text.english() ? g.id : Text.pick(g.name).replace(" ", ""));
+        }
+        else if (a.length == 3 && List.of("go", "place").contains(a[0].toLowerCase(Locale.ROOT))) for (Theme t : setup.themes()) {
+            if (named(t.id, t.name, a[1]) && t.groups.size() > 1) for (Theme.Group g : t.groups) l.add(Text.english() ? g.id : Text.pick(g.name).replace(" ", ""));
         }
         else if (a.length == 2 && a[0].equalsIgnoreCase("update")) l.add("only");
         String w = a[a.length - 1].toLowerCase(Locale.ROOT);
